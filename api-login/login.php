@@ -3,7 +3,7 @@
 // ---- CORS: permite que la app Ionic (otro origen) consuma esta API ----
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 // El navegador manda un preflight OPTIONS antes del POST real; solo hay que responder 200 vacío
@@ -42,9 +42,8 @@ if (!$usuario || !password_verify($password, $usuario['password'])) {
     exit;
 }
 
-// Token simple para identificar la sesión en el cliente.
-// Para producción real conviene reemplazar esto por un JWT firmado.
-$token = bin2hex(random_bytes(32));
+// Sesión: el token se guarda (su hash) en la tabla `sesiones` y se valida en cada petición.
+$token = crearSesion($pdo, (int) $usuario['id']);
 
 http_response_code(200);
 echo json_encode([

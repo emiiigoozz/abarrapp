@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -35,7 +35,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true);
-    $tiendaId = requerirTiendaId($body);
+    $tiendaId = requerirTiendaId($body, ROLES_MOSTRADOR);
 
     $producto_id = (int) ($body['producto_id'] ?? 0);
     $tipo = $body['tipo'] ?? '';

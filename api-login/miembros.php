@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -24,7 +24,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     $tienda_id = (int) ($_GET['tienda_id'] ?? 0);
-    $usuario_id = (int) ($_GET['usuario_id'] ?? 0);
+    $usuario_id = requerirSesion($pdo)['id'];
 
     if ($tienda_id <= 0 || $usuario_id <= 0) {
         http_response_code(400);
@@ -53,7 +53,7 @@ if ($method === 'GET') {
 if ($method === 'PUT') {
     $id = (int) ($_GET['id'] ?? 0);
     $body = json_decode(file_get_contents('php://input'), true);
-    $usuario_id = (int) ($body['usuario_id'] ?? 0);
+    $usuario_id = requerirSesion($pdo)['id'];
 
     if ($id <= 0 || $usuario_id <= 0) {
         http_response_code(400);
@@ -112,7 +112,7 @@ if ($method === 'PUT') {
 
 if ($method === 'DELETE') {
     $id = (int) ($_GET['id'] ?? 0);
-    $usuario_id = (int) ($_GET['usuario_id'] ?? 0);
+    $usuario_id = requerirSesion($pdo)['id'];
 
     if ($id <= 0 || $usuario_id <= 0) {
         http_response_code(400);

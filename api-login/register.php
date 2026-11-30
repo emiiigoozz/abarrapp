@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -57,7 +57,7 @@ $insert = $pdo->prepare('INSERT INTO usuarios (nombre, email, password) VALUES (
 $insert->execute([$nombre, $email, $hash]);
 
 $userId = (int) $pdo->lastInsertId();
-$token = bin2hex(random_bytes(32));
+$token = crearSesion($pdo, $userId);
 
 http_response_code(201);
 echo json_encode([

@@ -119,8 +119,10 @@ export class SyncService {
           this.quitarPrimera();
           enviadas++;
         } catch (err) {
-          if (esErrorDeConexion(err)) {
-            break; // el servidor no responde: se queda en la cola y se reintenta después
+          if (esErrorDeConexion(err) || (err as any)?.response?.status === 401) {
+            // El servidor no responde, o la sesión venció: el cambio se queda en la cola y se
+            // reintenta después (con la sesión nueva). Nunca se descarta una venta por eso.
+            break;
           }
           this.quitarPrimera();
           this.fallidas.set([...this.fallidas(), { ...op, error: mensajeError(err, 'El servidor rechazó el cambio') }]);

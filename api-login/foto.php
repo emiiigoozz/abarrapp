@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -50,7 +50,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 // Subir o reemplazar la foto: { tienda_id, producto_id, imagen: "<base64>" }
 if ($method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true);
-    $tiendaId = requerirTiendaId($body);
+    $tiendaId = requerirTiendaId($body, ROLES_ADMIN);
     $productoId = (int) ($body['producto_id'] ?? 0);
     $base64 = (string) ($body['imagen'] ?? '');
 
@@ -90,7 +90,7 @@ if ($method === 'POST') {
 
 // Quitar la foto: ?producto_id=…&tienda_id=…
 if ($method === 'DELETE') {
-    $tiendaId = requerirTiendaId();
+    $tiendaId = requerirTiendaId(null, ROLES_ADMIN);
     $productoId = (int) ($_GET['producto_id'] ?? 0);
     if ($productoId <= 0) {
         responder(400, ['success' => false, 'message' => 'Falta el producto']);

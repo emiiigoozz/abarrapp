@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -29,7 +29,7 @@ function generarCodigoInvitacion(PDO $pdo): string {
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
-    $usuario_id = (int) ($_GET['usuario_id'] ?? 0);
+    $usuario_id = requerirSesion($pdo)['id'];
 
     if ($usuario_id <= 0) {
         http_response_code(400);
@@ -52,7 +52,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true);
     $accion = $body['accion'] ?? 'crear';
-    $usuario_id = (int) ($body['usuario_id'] ?? 0);
+    $usuario_id = requerirSesion($pdo)['id'];
 
     if ($usuario_id <= 0) {
         http_response_code(400);
@@ -135,7 +135,7 @@ if ($method === 'POST') {
         exit;
     }
 
-    // Guardar la ubicación de la tienda: { accion: "ubicacion", usuario_id, tienda_id, latitud, longitud }
+    // Guardar la ubicación de la tienda: { accion: "ubicacion", tienda_id, latitud, longitud } (usuario de la sesión)
     if ($accion === 'ubicacion') {
         $tienda_id = (int) ($body['tienda_id'] ?? 0);
         $latitud = $body['latitud'] ?? null;

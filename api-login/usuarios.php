@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -11,6 +11,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 require __DIR__ . '/config.php';
+
+// Solo un usuario con sesión que administre al menos una tienda puede gestionar las cuentas.
+$yo = requerirSesion($pdo);
+$esAdmin = $pdo->prepare("SELECT 1 FROM tienda_miembros WHERE usuario_id = ? AND rol = 'admin' AND estado = 'aceptado' LIMIT 1");
+$esAdmin->execute([$yo['id']]);
+if (!$esAdmin->fetchColumn()) {
+    responderError(403, 'Solo un administrador puede gestionar los usuarios del sistema');
+}
 
 $method = $_SERVER['REQUEST_METHOD'];
 $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
@@ -32,12 +40,19 @@ switch ($method) {
         if (!$id) {
             responder(400, ['success' => false, 'message' => 'Falta el id']);
         }
+        $cuerpo = json_decode(file_get_contents('php://input'), true) ?? [];
+        if ($id === $yo['id'] && isset($cuerpo['estado']) && (int) $cuerpo['estado'] === 0) {
+            responder(409, ['success' => false, 'message' => 'No puedes desactivar tu propia cuenta']);
+        }
         actualizar($pdo, $id);
         break;
 
     case 'DELETE':
         if (!$id) {
             responder(400, ['success' => false, 'message' => 'Falta el id']);
+        }
+        if ($id === $yo['id']) {
+            responder(409, ['success' => false, 'message' => 'No puedes eliminar tu propia cuenta']);
         }
         eliminar($pdo, $id);
         break;

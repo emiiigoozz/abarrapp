@@ -2,7 +2,7 @@
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -36,7 +36,7 @@ if ($method === 'GET') {
 
 if ($method === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true);
-    $tiendaId = requerirTiendaId($body);
+    $tiendaId = requerirTiendaId($body, ROLES_ADMIN);
 
     $nombre = trim($body['nombre'] ?? '');
     $codigo = trim($body['codigo'] ?? '') ?: null;
@@ -68,7 +68,7 @@ if ($method === 'PUT') {
     }
 
     $body = json_decode(file_get_contents('php://input'), true);
-    $tiendaId = requerirTiendaId($body);
+    $tiendaId = requerirTiendaId($body, ROLES_ADMIN);
     exigirProductoDeTienda($pdo, $id, $tiendaId);
 
     $nombre = trim($body['nombre'] ?? '');
@@ -99,7 +99,7 @@ if ($method === 'DELETE') {
         exit;
     }
 
-    $tiendaId = requerirTiendaId();
+    $tiendaId = requerirTiendaId(null, ROLES_ADMIN);
     exigirProductoDeTienda($pdo, $id, $tiendaId);
 
     $foto = $pdo->prepare('SELECT foto FROM productos WHERE id = ?');

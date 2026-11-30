@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import axios from 'axios';
+import { Subject } from 'rxjs';
+import { StorageService } from './storage.service';
 import { environment } from '../../environments/environment';
 import {
   CambiosMiembro, Dashboard, ItemVenta, Miembro, Movimiento, Producto, ProductoForm,
@@ -15,6 +17,9 @@ import {
  *   para que las páginas trabajen con el modelo de datos tal cual.
  * - Los errores de red o HTTP se propagan como errores de axios; las páginas
  *   los traducen a un mensaje con mensajeError().
+ * - Cada petición lleva el token de la sesión (`Authorization: Bearer …`). El servidor identifica
+ *   al usuario por ese token; si responde 401 (sesión vencida o cerrada), se avisa con
+ *   `sesionExpirada$` para mandar al usuario al login.
  */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -24,6 +29,30 @@ export class ApiService {
     timeout: 10000,
     headers: { 'Content-Type': 'application/json' },
   });
+
+  /** Emite cuando el servidor rechaza el token (401). */
+  readonly sesionExpirada$ = new Subject<void>();
+
+  constructor(private storage: StorageService) {
+    this.http.interceptors.request.use(config => {
+      const token = this.storage.get('token');
+      if (token && !config.headers.has('Authorization')) {
+        config.headers.set('Authorization', `Bearer ${token}`);
+      }
+      return config;
+    });
+    this.http.interceptors.response.use(r => r, err => {
+      const url = String(err?.config?.url ?? '');
+      if (err?.response?.status === 401 && !url.includes('/login.php') && !url.includes('/logout.php')) {
+        this.sesionExpirada$.next();
+      }
+      return Promise.reject(err);
+    });
+    // Al cerrar sesión, el token también deja de servir en el servidor.
+    this.storage.sesionCerrada$.subscribe(token => {
+      this.http.post('/logout.php', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => { /* sin red: vence solo */ });
+    });
+  }
 
   // ==================== Autenticación ====================
 

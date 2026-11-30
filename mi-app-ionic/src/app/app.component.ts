@@ -3,6 +3,9 @@ import { AlertController, ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { NetworkService } from './shared/network.service';
 import { SyncService } from './shared/sync.service';
+import { ApiService } from './shared/api.service';
+import { StorageService } from './shared/storage.service';
+import { Router } from '@angular/router';
 
 type Estado = 'online' | 'offline' | 'sincronizando' | 'pendientes' | 'fallidas';
 
@@ -49,6 +52,9 @@ export class AppComponent implements OnInit, OnDestroy {
     readonly sync: SyncService,
     private toastCtrl: ToastController,
     private alertCtrl: AlertController,
+    private api: ApiService,
+    private storage: StorageService,
+    private router: Router,
   ) {}
 
   ngOnInit() {
@@ -60,6 +66,13 @@ export class AppComponent implements OnInit, OnDestroy {
         const n = this.sync.pendientes().length;
         this.avisar(n > 0 ? `Conexión restablecida · enviando ${n} ${n === 1 ? 'cambio' : 'cambios'}` : 'Conexión restablecida', 'success', 'wifi');
       }
+    }));
+    // El servidor rechazó el token (sesión vencida o cerrada en otro lado): de vuelta al login.
+    this.subs.push(this.api.sesionExpirada$.subscribe(() => {
+      if (!this.storage.get('token')) return;   // ya se atendió
+      this.storage.cerrarSesion();
+      this.router.navigateByUrl('/login', { replaceUrl: true });
+      this.avisar('Tu sesión expiró. Vuelve a iniciar sesión.', 'warning', 'lock-closed-outline');
     }));
     this.subs.push(this.sync.sincronizado$.subscribe(enviadas => {
       if (enviadas > 0) {

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
+import { Subject } from 'rxjs';
 import { NetworkService } from './network.service';
 
 // Claves de la sesión (usuario y tienda activa).
@@ -115,9 +116,17 @@ export class StorageService {
     this.remove('carrito');
   }
 
-  /** Cierra sesión: borra la sesión y todos los datos guardados. */
+  /** Emite el token de la sesión que se cerró, para invalidarlo también en el servidor. */
+  readonly sesionCerrada$ = new Subject<string>();
+
+  /**
+   * Cierra sesión: borra la sesión y los datos guardados. La cola de cambios sin conexión
+   * se conserva para enviarla cuando se vuelva a entrar.
+   */
   cerrarSesion(): void {
+    const token = this.get('token');
     SESION_KEYS.forEach(k => this.remove(k));
+    if (token) this.sesionCerrada$.next(token);
     this.limpiarCache();
     this.remove('carrito');
   }

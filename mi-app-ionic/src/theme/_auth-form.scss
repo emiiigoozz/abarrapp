@@ -178,18 +178,6 @@
   text-align: center;
 }
 
-.forgot-link {
-  align-self: flex-end;
-  font-size: 12.5px;
-  color: var(--app-muted);
-  text-decoration: none;
-  margin-top: -6px;
-
-  &:active {
-    color: var(--app-glow-cyan);
-  }
-}
-
 .login-btn {
   margin-top: 6px;
   --background: linear-gradient(135deg, var(--app-glow-cyan), var(--app-glow-purple));
@@ -201,57 +189,6 @@
   letter-spacing: 0.5px;
   height: 48px;
   text-transform: none;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 22px 0 18px;
-  color: var(--app-muted);
-  font-size: 12px;
-
-  &::before,
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.09);
-  }
-
-  span {
-    padding: 0 12px;
-    white-space: nowrap;
-  }
-}
-
-.social-row {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-}
-
-.social-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-
-  ion-icon {
-    font-size: 19px;
-    color: #eef1ff;
-  }
-
-  &:active {
-    transform: scale(0.94);
-    border-color: var(--app-glow-purple);
-  }
 }
 
 .footer-text {

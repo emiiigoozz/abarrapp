@@ -11,12 +11,16 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando"></ion-progress-bar>
+  @if (cargando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
 
-  <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+  @if (errorMsg) {
+    <p class="error-msg">{{ errorMsg }}</p>
+  }
 
   <div class="list-section">
     <div class="list-header">
@@ -26,38 +30,43 @@
       </ion-button>
     </div>
 
-    <div class="empty-state" *ngIf="!cargando && miembros.length === 0">
-      Todavía no hay miembros en esta tienda.
-    </div>
+    @if (!cargando && miembros.length === 0) {
+      <div class="empty-state">
+        Todavía no hay miembros en esta tienda.
+      </div>
+    }
 
-    <div class="item-card" *ngFor="let m of miembros">
-      <div class="item-info">
-        <div class="item-avatar">{{ m.nombre.charAt(0) }}</div>
-        <div class="item-text">
-          <span class="item-name">{{ m.nombre }}</span>
-          <span class="item-sub">{{ m.email }}</span>
+    @for (m of miembros; track m) {
+      <div class="item-card">
+        <div class="item-info">
+          <div class="item-avatar">{{ m.nombre.charAt(0) }}</div>
+          <div class="item-text">
+            <span class="item-name">{{ m.nombre }}</span>
+            <span class="item-sub">{{ m.email }}</span>
+          </div>
+        </div>
+        @if (m.estado === 'pendiente') {
+          <div class="item-meta">
+            <span class="badge alerta">Pendiente</span>
+            <ion-button size="small" class="approve-btn" (click)="aprobar(m)">Aprobar</ion-button>
+          </div>
+        }
+        @if (m.estado === 'aceptado') {
+          <div class="item-meta">
+            <select class="native-select rol-select" [ngModel]="m.rol" (ngModelChange)="cambiarRol(m, $event)">
+              <option value="admin">Admin</option>
+              <option value="trabajador">Trabajador</option>
+              <option value="lector">Lector</option>
+            </select>
+          </div>
+        }
+        <div class="item-actions">
+          <ion-button fill="clear" size="small" color="danger" (click)="eliminar(m)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
         </div>
       </div>
-
-      <div class="item-meta" *ngIf="m.estado === 'pendiente'">
-        <span class="badge alerta">Pendiente</span>
-        <ion-button size="small" class="approve-btn" (click)="aprobar(m)">Aprobar</ion-button>
-      </div>
-
-      <div class="item-meta" *ngIf="m.estado === 'aceptado'">
-        <select class="native-select rol-select" [ngModel]="m.rol" (ngModelChange)="cambiarRol(m, $event)">
-          <option value="admin">Admin</option>
-          <option value="trabajador">Trabajador</option>
-          <option value="lector">Lector</option>
-        </select>
-      </div>
-
-      <div class="item-actions">
-        <ion-button fill="clear" size="small" color="danger" (click)="eliminar(m)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
+    }
   </div>
 
 </ion-content>

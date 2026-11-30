@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
@@ -19,6 +19,15 @@ const GUARDADO_LOCAL = 'se guardó en el teléfono y se enviará al servidor cua
   standalone: false,
 })
 export class MovimientosPage implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private sync = inject(SyncService);
+  private alertCtrl = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+  private hidScanner = inject(HidScannerService);
+  readonly contexto = inject(ContextoService);
+
 
   private tiendaId = 0;
 
@@ -56,17 +65,6 @@ export class MovimientosPage implements OnInit, OnDestroy {
   private hidSub?: Subscription;
   private syncSub?: Subscription;
   private yaEntro = false;
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private sync: SyncService,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-    private hidScanner: HidScannerService,
-    readonly contexto: ContextoService,
-  ) { }
 
   ngOnInit() {
     if (!this.storage.get('token')) {
@@ -299,7 +297,7 @@ export class MovimientosPage implements OnInit, OnDestroy {
     this.okMsg = '';
 
     if (!this.producto_id || !this.cantidad || this.cantidad <= 0) {
-      this.errorMsg = 'Elegí un producto y una cantidad válida';
+      this.errorMsg = 'Elige un producto y una cantidad válida';
       return;
     }
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Preferences } from '@capacitor/preferences';
 import { Subject } from 'rxjs';
 import { NetworkService } from './network.service';
@@ -21,10 +21,10 @@ const CACHE_PREFIX_TODAS = 'cache_';
  */
 @Injectable({ providedIn: 'root' })
 export class StorageService {
+  private network = inject(NetworkService);
+
 
   private datos = new Map<string, string>();
-
-  constructor(private network: NetworkService) { }
 
   /** Se ejecuta una sola vez al iniciar la app (ver app.module.ts). */
   async init(): Promise<void> {

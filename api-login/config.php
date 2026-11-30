@@ -1,6 +1,6 @@
 <?php
 
-// Datos de conexión (ajustá si tu MySQL usa otro usuario/contraseña)
+// Datos de conexión (ajusta si tu MySQL usa otro usuario/contraseña)
 $db_host = 'localhost';
 $db_name = 'login_app';
 $db_user = 'root';

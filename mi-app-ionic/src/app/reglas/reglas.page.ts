@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { ContextoService } from '../shared/contexto.service';
 import { SensoresService } from '../shared/sensores.service';
 import { BATERIA_AHORRO, EstadoUbicacion, REGLAS } from '../shared/reglas';
@@ -17,6 +17,9 @@ const TEXTO_UBICACION: Record<EstadoUbicacion, string> = {
   standalone: false,
 })
 export class ReglasPage {
+  readonly c = inject(ContextoService);
+  private sensores = inject(SensoresService);
+
 
   readonly reglas = REGLAS;
   readonly bateriaAhorro = BATERIA_AHORRO;
@@ -27,8 +30,6 @@ export class ReglasPage {
     if (d === null) return '';
     return d < 1000 ? `a ${Math.round(d)} m` : `a ${(d / 1000).toFixed(1)} km`;
   });
-
-  constructor(readonly c: ContextoService, private sensores: SensoresService) { }
 
   ionViewWillEnter() {
     this.c.refrescarSesion();

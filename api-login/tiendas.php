@@ -99,7 +99,7 @@ if ($method === 'POST') {
 
         if ($codigo === '') {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Ingresá un código de invitación']);
+            echo json_encode(['success' => false, 'message' => 'Ingresa un código de invitación']);
             exit;
         }
 
@@ -120,7 +120,7 @@ if ($method === 'POST') {
         if ($existente) {
             http_response_code(409);
             $mensaje = $existente['estado'] === 'pendiente'
-                ? 'Ya tenés una solicitud pendiente para esta tienda'
+                ? 'Ya tienes una solicitud pendiente para esta tienda'
                 : 'Ya sos miembro de esta tienda';
             echo json_encode(['success' => false, 'message' => $mensaje]);
             exit;

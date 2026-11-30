@@ -1,17 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { crearPagina, SESION_ADMIN } from '../testing';
 import { ProductosPage } from './productos.page';
 
 describe('ProductosPage', () => {
-  let component: ProductosPage;
-  let fixture: ComponentFixture<ProductosPage>;
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ProductosPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  it('se crea con una sesión de administrador', async () => {
+    const { fixture } = await crearPagina(ProductosPage, SESION_ADMIN);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('sin sesión manda al login', async () => {
+    const { navegar } = await crearPagina(ProductosPage);
+    expect(navegar).toHaveBeenCalledWith('/login');
   });
 });

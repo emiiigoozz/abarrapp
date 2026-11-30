@@ -1,4 +1,4 @@
-# AbarrApp v2.0 — Inventario y punto de venta para tiendas de abarrotes
+# AbarrApp v3.0 (candidata) — Inventario y punto de venta para tiendas de abarrotes
 
 AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que permite a los dueños de tiendas de abarrotes controlar su inventario, vender con un carrito tipo punto de venta y ver cuánto están ganando en realidad.
 
@@ -6,11 +6,12 @@ AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que
 
 | | |
 |---|---|
-| Versión | 2.0.0 |
+| Versión | 3.0.0-rc.1 (integración final y auditoría) |
 | Plataforma probada | Android 17 (emulador Pixel 9) y navegador |
 | Video demostrativo | _(pega aquí el enlace al video)_ |
 | Bitácora de IA | [BITACORA_IA.md](BITACORA_IA.md) |
 | Documentación de la API | [docs/API.md](docs/API.md) |
+| Auditoría técnica | [docs/AUDITORIA.md](docs/AUDITORIA.md) |
 
 ---
 
@@ -43,11 +44,12 @@ AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que
 - **Gestión de usuarios del sistema:** CRUD de usuarios.
 - **Funciona sin conexión y sincroniza:** sin red se puede seguir vendiendo, recibiendo mercancía y editando productos; los cambios se guardan en el teléfono y se envían solos al volver la conexión. Una barra inferior indica siempre el estado (en línea, sin conexión, sincronizando, pendientes o con errores).
 
-## Novedades de la versión 2.0
+## Historial de versiones
 
 | Versión | Qué se agregó |
 |---|---|
 | 1.0.0 | Proyecto Ionic, navegación, CRUD, inventario por tienda, persistencia local, manejo de errores, modo offline de solo lectura |
+| 3.0.0-rc.1 | Integración final y **auditoría**: la API valida el token de sesión y el rol en cada petición, cierre de sesión en el servidor, 36 pruebas unitarias, lint sin errores, textos en español de México, sin botones falsos. Incluye geolocalización, sensores y reglas de contexto. Detalle en [docs/AUDITORIA.md](docs/AUDITORIA.md) |
 | 2.0.0 | Servicio Angular único para la API (`ApiService`), loading en todas las peticiones, **sincronización offline** con cola de cambios y barra de estado, **fotos de productos** (cámara y galería), documentación de endpoints |
 
 ## Cómo cumple cada requisito de la v2.0
@@ -214,7 +216,7 @@ La API responde con códigos HTTP correctos (201, 400, 404, 405, 409, 500) y usa
 1. Prende Apache y MySQL en el panel de XAMPP.
 2. Abre `http://localhost:8080/phpmyadmin`.
 3. **Instalación nueva:** importa `api-login/database.sql`. Crea la base `login_app`, todas las tablas y datos de prueba.
-4. **Si ya tenías una versión anterior:** ejecuta `api-login/migracion_v1_tiendas.sql` (agrega `tienda_id` a los productos y los asigna a la tienda más antigua) luego `api-login/migracion_fotos.sql` (agrega la columna `foto`) y `api-login/migracion_ubicacion.sql` (agrega `latitud` y `longitud` a las tiendas).
+4. **Si ya tenías una versión anterior:** ejecuta `api-login/migracion_v1_tiendas.sql` (agrega `tienda_id` a los productos y los asigna a la tienda más antigua) luego `api-login/migracion_fotos.sql` (agrega la columna `foto`) , `api-login/migracion_ubicacion.sql` (agrega `latitud` y `longitud` a las tiendas) y `api-login/migracion_sesiones.sql` (tabla de sesiones; sin ella nadie puede iniciar sesión en la v3).
 5. Las fotos se guardan en `api-login/uploads/productos/`; Apache debe poder escribir en esa carpeta (en XAMPP ya puede).
 
 > Los archivos `db.sql`, `db_inventario.sql`, `db_tiendas.sql` y `alter_usuarios.sql` son de versiones anteriores y se conservan como historial.
@@ -281,7 +283,8 @@ App II/
 │   ├── movimientos.php, venta.php ← entradas y ventas (con transacción)
 │   ├── dashboard.php
 │   ├── foto.php                   ← fotos de productos
-│   ├── database.sql               ← esquema completo v2.0
+│   ├── database.sql               ← esquema completo v3.0
+│   ├── migracion_sesiones.sql     ← tabla de sesiones (v3.0)
 │   ├── migracion_fotos.sql        ← agrega productos.foto a una base v1.0
 │   └── migracion_v1_tiendas.sql
 └── mi-app-ionic/
@@ -310,7 +313,7 @@ App II/
 
 ## Limitaciones conocidas
 
-- La API todavía **no valida el token** en cada petición. El control de acceso por rol se hace en la app. Para producción haría falta validar el token y el rol en el servidor.
+- La API valida el token y el rol en cada petición, pero se usa por **HTTP**. En producción debe ir por HTTPS, con límite de intentos en el login y CORS restringido. Ver [docs/AUDITORIA.md](docs/AUDITORIA.md#6-limitaciones-que-quedan).
 - La sincronización resuelve conflictos rechazando el cambio que ya no es válido (p. ej. sin stock) y avisando al usuario; no fusiona cambios automáticamente.
 - Para iOS se necesita una Mac con Xcode. Solo se probó en Android.
 

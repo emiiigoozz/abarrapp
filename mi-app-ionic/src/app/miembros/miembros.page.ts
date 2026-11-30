@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { StorageService } from '../shared/storage.service';
@@ -13,6 +13,12 @@ import { CambiosMiembro, Miembro, RolTienda } from '../models';
   standalone: false,
 })
 export class MiembrosPage implements OnInit {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private alertCtrl = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+
 
   private usuarioId!: number;
   private tiendaId!: number;
@@ -21,14 +27,6 @@ export class MiembrosPage implements OnInit {
   miembros: Miembro[] = [];
   cargando = false;
   errorMsg = '';
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-  ) { }
 
   ngOnInit() {
     const userRaw = this.storage.get('user');
@@ -88,7 +86,7 @@ export class MiembrosPage implements OnInit {
   async eliminar(m: Miembro) {
     const alert = await this.alertCtrl.create({
       header: 'Quitar miembro',
-      message: `¿Seguro que querés quitar a "${m.nombre}" de la tienda?`,
+      message: `¿Seguro que quieres quitar a "${m.nombre}" de la tienda?`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {

@@ -17,7 +17,11 @@
         <ion-icon name="location-outline"></ion-icon>
         <span class="var-nombre">Ubicación</span>
         <strong>{{ ubicacionTexto() }}</strong>
-        <small *ngIf="distanciaTexto()">{{ distanciaTexto() }}<ng-container *ngIf="c.ubicacionFecha() as f"> · {{ f | date:'HH:mm' }}</ng-container></small>
+        @if (distanciaTexto()) {
+          <small>{{ distanciaTexto() }}@if (c.ubicacionFecha(); as f) {
+            · {{ f | date:'HH:mm' }}
+          }</small>
+        }
       </div>
       <div class="variable" [class.ok]="c.contexto().online" [class.mal]="!c.contexto().online">
         <ion-icon [name]="c.contexto().online ? 'wifi-outline' : 'cloud-offline-outline'"></ion-icon>
@@ -28,7 +32,9 @@
         <ion-icon [name]="c.contexto().cargando ? 'battery-charging-outline' : 'battery-half-outline'"></ion-icon>
         <span class="var-nombre">Batería</span>
         <strong>{{ c.contexto().bateria === null ? 'No disponible' : c.contexto().bateria + ' %' }}</strong>
-        <small *ngIf="c.contexto().bateria !== null">{{ c.contexto().cargando ? 'cargando' : 'sin cargador' }}</small>
+        @if (c.contexto().bateria !== null) {
+          <small>{{ c.contexto().cargando ? 'cargando' : 'sin cargador' }}</small>
+        }
       </div>
       <div class="variable">
         <ion-icon name="person-outline"></ion-icon>
@@ -38,22 +44,30 @@
     </div>
 
     <ion-button expand="block" shape="round" fill="outline" class="verificar" [disabled]="c.verificando()" (click)="c.verificarUbicacion()">
-      <ion-spinner *ngIf="c.verificando()" name="crescent"></ion-spinner>
-      <ng-container *ngIf="!c.verificando()"><ion-icon slot="start" name="locate-outline"></ion-icon>Verificar ubicación</ng-container>
+      @if (c.verificando()) {
+        <ion-spinner name="crescent"></ion-spinner>
+      }
+      @if (!c.verificando()) {
+        <ion-icon slot="start" name="locate-outline"></ion-icon>Verificar ubicación
+      }
     </ion-button>
-    <p class="aviso-error" *ngIf="c.errorUbicacion()" role="alert">{{ c.errorUbicacion() }}</p>
+    @if (c.errorUbicacion()) {
+      <p class="aviso-error" role="alert">{{ c.errorUbicacion() }}</p>
+    }
 
     <!-- ============ REGLAS ============ -->
     <h2 class="seccion">Reglas</h2>
-    <div class="regla" *ngFor="let r of reglas" [class.activa]="activa(r.id)">
-      <div class="regla-cab">
-        <span class="regla-id">{{ r.id }}</span>
-        <strong>{{ r.nombre }}</strong>
-        <span class="estado">{{ activa(r.id) ? 'ACTIVA' : 'no aplica' }}</span>
+    @for (r of reglas; track r) {
+      <div class="regla" [class.activa]="activa(r.id)">
+        <div class="regla-cab">
+          <span class="regla-id">{{ r.id }}</span>
+          <strong>{{ r.nombre }}</strong>
+          <span class="estado">{{ activa(r.id) ? 'ACTIVA' : 'no aplica' }}</span>
+        </div>
+        <p><b>SI</b> {{ r.si }}</p>
+        <p><b>ENTONCES</b> {{ r.entonces }}</p>
       </div>
-      <p><b>SI</b> {{ r.si }}</p>
-      <p><b>ENTONCES</b> {{ r.entonces }}</p>
-    </div>
+    }
 
     <!-- ============ DECISIÓN ============ -->
     <h2 class="seccion">Comportamiento actual de la app</h2>
@@ -76,7 +90,9 @@
         <span>Sincronización automática</span>
         <strong>cada {{ c.decision().intervaloSyncMs / 1000 }} s</strong>
       </div>
-      <p class="dec-aviso" *ngIf="c.decision().avisoVenta">{{ c.decision().avisoVenta }}</p>
+      @if (c.decision().avisoVenta) {
+        <p class="dec-aviso">{{ c.decision().avisoVenta }}</p>
+      }
     </div>
 
     <p class="nota">

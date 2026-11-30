@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { StorageService } from '../shared/storage.service';
@@ -13,6 +13,12 @@ import { Usuario, UsuarioForm } from '../models';
   standalone: false,
 })
 export class UsuariosPage implements OnInit {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private alertCtrl = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+
 
 
   usuarios: Usuario[] = [];
@@ -27,14 +33,6 @@ export class UsuariosPage implements OnInit {
   password = '';
   rol = 'usuario';
   estado = 1;
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-  ) { }
 
   ngOnInit() {
     if (!this.storage.get('token')) {
@@ -128,7 +126,7 @@ export class UsuariosPage implements OnInit {
   async eliminar(u: Usuario) {
     const alert = await this.alertCtrl.create({
       header: 'Eliminar usuario',
-      message: `¿Seguro que querés eliminar a "${u.nombre}"? Esta acción no se puede deshacer.`,
+      message: `¿Seguro que quieres eliminar a "${u.nombre}"? Esta acción no se puede deshacer.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {

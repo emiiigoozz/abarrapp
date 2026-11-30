@@ -11,7 +11,9 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando"></ion-progress-bar>
+  @if (cargando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
@@ -23,7 +25,9 @@
     <a routerLink="/usuarios"><ion-icon name="people-outline"></ion-icon> Usuarios</a>
   </nav>
 
-  <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+  @if (errorMsg) {
+    <p class="error-msg">{{ errorMsg }}</p>
+  }
 
   <div class="stat-grid">
     <div class="stat-card">
@@ -51,39 +55,47 @@
     </div>
   </div>
 
-  <div class="list-section" *ngIf="stockBajo.length > 0 || productosConPerdida.length > 0">
-    <div class="list-header"><h2>Alertas</h2></div>
-
-    <div class="alert-card" *ngFor="let s of stockBajo">
-      <ion-icon name="alert-circle-outline"></ion-icon>
-      <span>Stock bajo: <strong>{{ s.nombre }}</strong> — quedan {{ s.stock }} unidades</span>
+  @if (stockBajo.length > 0 || productosConPerdida.length > 0) {
+    <div class="list-section">
+      <div class="list-header"><h2>Alertas</h2></div>
+      @for (s of stockBajo; track s) {
+        <div class="alert-card">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>Stock bajo: <strong>{{ s.nombre }}</strong> — quedan {{ s.stock }} unidades</span>
+        </div>
+      }
+      @for (p of productosConPerdida; track p) {
+        <div class="alert-card">
+          <ion-icon name="trending-down-outline"></ion-icon>
+          <span><strong>{{ p.nombre }}</strong> se vende sin ganancia (costo ${{ p.costo.toFixed(2) }} ≥ precio ${{ p.precio_venta.toFixed(2) }})</span>
+        </div>
+      }
     </div>
-
-    <div class="alert-card" *ngFor="let p of productosConPerdida">
-      <ion-icon name="trending-down-outline"></ion-icon>
-      <span><strong>{{ p.nombre }}</strong> se vende sin ganancia (costo ${{ p.costo.toFixed(2) }} ≥ precio ${{ p.precio_venta.toFixed(2) }})</span>
-    </div>
-  </div>
+  }
 
   <div class="list-section">
     <div class="list-header"><h2>Más vendidos</h2></div>
 
-    <div class="empty-state" *ngIf="!cargando && topProductos.length === 0">
-      Todavía no hay ventas registradas.
-    </div>
+    @if (!cargando && topProductos.length === 0) {
+      <div class="empty-state">
+        Todavía no hay ventas registradas.
+      </div>
+    }
 
-    <div class="item-card" *ngFor="let p of topProductos">
-      <div class="item-info">
-        <div class="item-avatar">{{ p.nombre.charAt(0) }}</div>
-        <div class="item-text">
-          <span class="item-name">{{ p.nombre }}</span>
-          <span class="item-sub">{{ p.unidades_vendidas }} unidades vendidas</span>
+    @for (p of topProductos; track p) {
+      <div class="item-card">
+        <div class="item-info">
+          <div class="item-avatar">{{ p.nombre.charAt(0) }}</div>
+          <div class="item-text">
+            <span class="item-name">{{ p.nombre }}</span>
+            <span class="item-sub">{{ p.unidades_vendidas }} unidades vendidas</span>
+          </div>
+        </div>
+        <div class="item-meta">
+          <span class="badge activo">+${{ p.ganancia.toFixed(2) }}</span>
         </div>
       </div>
-      <div class="item-meta">
-        <span class="badge activo">+${{ p.ganancia.toFixed(2) }}</span>
-      </div>
-    </div>
+    }
   </div>
 
 </ion-content>

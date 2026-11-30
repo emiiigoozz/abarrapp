@@ -11,7 +11,9 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando"></ion-progress-bar>
+  @if (cargando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
@@ -64,11 +66,12 @@
     <!-- Foto del producto: cámara o galería -->
     <div class="foto-campo">
       <div class="foto-preview" [class.con-foto]="vistaPrevia">
-        <img *ngIf="vistaPrevia; else sinFoto" [src]="vistaPrevia" alt="Vista previa de la foto del producto">
-        <ng-template #sinFoto>
+        @if (vistaPrevia) {
+          <img [src]="vistaPrevia" alt="Vista previa de la foto del producto">
+        } @else {
           <ion-icon name="image-outline"></ion-icon>
           <span>Sin foto</span>
-        </ng-template>
+        }
       </div>
       <div class="foto-acciones">
         <ion-button size="small" fill="outline" shape="round" [disabled]="!fotosDisponibles" (click)="fotoFormulario('camara')">
@@ -79,25 +82,41 @@
           <ion-icon slot="start" name="images-outline"></ion-icon>
           Galería
         </ion-button>
-        <ion-button *ngIf="vistaPrevia" size="small" fill="clear" color="danger" (click)="quitarFotoFormulario()">
-          Quitar
-        </ion-button>
-        <span class="foto-ayuda" *ngIf="!online">Las fotos se guardan en el servidor: necesitan conexión.</span>
-        <span class="foto-ayuda" *ngIf="online && ahorroBateria">Ahorro de batería (batería baja): las fotos se desactivan hasta conectar el cargador.</span>
+        @if (vistaPrevia) {
+          <ion-button size="small" fill="clear" color="danger" (click)="quitarFotoFormulario()">
+            Quitar
+          </ion-button>
+        }
+        @if (!online) {
+          <span class="foto-ayuda">Las fotos se guardan en el servidor: necesitan conexión.</span>
+        }
+        @if (online && ahorroBateria) {
+          <span class="foto-ayuda">Ahorro de batería (batería baja): las fotos se desactivan hasta conectar el cargador.</span>
+        }
       </div>
     </div>
 
-    <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
-    <p class="ok-msg" *ngIf="okMsg">{{ okMsg }}</p>
+    @if (errorMsg) {
+      <p class="error-msg">{{ errorMsg }}</p>
+    }
+    @if (okMsg) {
+      <p class="ok-msg">{{ okMsg }}</p>
+    }
 
     <div class="form-actions">
       <ion-button class="save-btn" shape="round" [disabled]="guardando" (click)="guardar()">
-        <ion-spinner *ngIf="guardando" name="crescent"></ion-spinner>
-        <span *ngIf="!guardando">{{ modoEdicion ? 'Actualizar' : 'Registrar' }}</span>
+        @if (guardando) {
+          <ion-spinner name="crescent"></ion-spinner>
+        }
+        @if (!guardando) {
+          <span>{{ modoEdicion ? 'Actualizar' : 'Registrar' }}</span>
+        }
       </ion-button>
-      <ion-button *ngIf="modoEdicion" fill="clear" class="cancel-btn" (click)="cancelarEdicion()">
-        Cancelar
-      </ion-button>
+      @if (modoEdicion) {
+        <ion-button fill="clear" class="cancel-btn" (click)="cancelarEdicion()">
+          Cancelar
+        </ion-button>
+      }
     </div>
   </div>
 
@@ -109,54 +128,62 @@
       </ion-button>
     </div>
 
-    <div class="empty-state" *ngIf="!cargando && productos.length === 0">
-      Todavía no hay productos registrados.
-    </div>
+    @if (!cargando && productos.length === 0) {
+      <div class="empty-state">
+        Todavía no hay productos registrados.
+      </div>
+    }
 
     <!-- En pantallas anchas (tablet u horizontal) la lista se acomoda en columnas -->
     <div class="productos-grid">
-    <div class="item-card" *ngFor="let p of productos">
-      <div class="item-info">
-        <button type="button" class="item-avatar foto-miniatura" (click)="abrirVisor(p)"
-                [attr.aria-label]="'Ver foto de ' + p.nombre">
-          <img *ngIf="p.foto; else inicial" [src]="p.foto" alt="" loading="lazy" (error)="p.foto = null">
-          <ng-template #inicial>{{ p.nombre.charAt(0) }}</ng-template>
-        </button>
-        <div class="item-text">
-          <span class="item-name">{{ p.nombre }}</span>
-          <span class="item-sub">
-            {{ p.categoria || 'Sin categoría' }} · costo ${{ p.costo.toFixed(2) }} · venta ${{ p.precio_venta.toFixed(2) }}
-          </span>
+      @for (p of productos; track p) {
+        <div class="item-card">
+          <div class="item-info">
+            <button type="button" class="item-avatar foto-miniatura" (click)="abrirVisor(p)"
+              [attr.aria-label]="'Ver foto de ' + p.nombre">
+              @if (p.foto) {
+                <img [src]="p.foto" alt="" loading="lazy" (error)="p.foto = null">
+              } @else {
+                {{ p.nombre.charAt(0) }}
+              }
+            </button>
+            <div class="item-text">
+              <span class="item-name">{{ p.nombre }}</span>
+              <span class="item-sub">
+                {{ p.categoria || 'Sin categoría' }} · costo ${{ p.costo.toFixed(2) }} · venta ${{ p.precio_venta.toFixed(2) }}
+              </span>
+            </div>
+          </div>
+          <div class="item-meta">
+            <span class="badge" [class.activo]="margen(p) > 0" [class.alerta]="margen(p) <= 0">
+              {{ margen(p) > 0 ? '+$' + margen(p).toFixed(2) : 'sin margen' }}
+            </span>
+            <span class="badge" [class.alerta]="p.stock <= 5">
+              Stock: {{ p.stock }}
+            </span>
+            @if (p.pendiente) {
+              <span class="badge pendiente">Pendiente</span>
+            }
+          </div>
+          <div class="item-actions">
+            <ion-button fill="clear" size="small" (click)="editar(p)">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" color="danger" (click)="eliminar(p)">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
         </div>
-      </div>
-
-      <div class="item-meta">
-        <span class="badge" [class.activo]="margen(p) > 0" [class.alerta]="margen(p) <= 0">
-          {{ margen(p) > 0 ? '+$' + margen(p).toFixed(2) : 'sin margen' }}
-        </span>
-        <span class="badge" [class.alerta]="p.stock <= 5">
-          Stock: {{ p.stock }}
-        </span>
-        <span class="badge pendiente" *ngIf="p.pendiente">Pendiente</span>
-      </div>
-
-      <div class="item-actions">
-        <ion-button fill="clear" size="small" (click)="editar(p)">
-          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-        </ion-button>
-        <ion-button fill="clear" size="small" color="danger" (click)="eliminar(p)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
+      }
     </div>
   </div>
 
-  <app-barcode-scanner
-    *ngIf="mostrarScanner"
-    (scanned)="onCodigoEscaneado($event)"
-    (closed)="mostrarScanner = false">
-  </app-barcode-scanner>
+  @if (mostrarScanner) {
+    <app-barcode-scanner
+      (scanned)="onCodigoEscaneado($event)"
+      (closed)="mostrarScanner = false">
+    </app-barcode-scanner>
+  }
 
   <!-- Visor de la foto: ampliar, cambiar o quitar -->
   <ion-modal [isOpen]="!!visor" (didDismiss)="cerrarVisor()" class="visor-modal">
@@ -173,34 +200,52 @@
       </ion-header>
       <ion-content class="visor-content">
         <div class="visor-imagen" [class.zoom]="zoom" (click)="visor?.foto && (zoom = !zoom)">
-          <img *ngIf="visor?.foto" [src]="visor.foto" [alt]="'Foto de ' + visor.nombre">
-          <div class="visor-vacio" *ngIf="!visor?.foto">
-            <ion-icon name="image-outline"></ion-icon>
-            <p>Este producto todavía no tiene foto</p>
-          </div>
-          <div class="visor-cargando" *ngIf="subiendoFoto">
-            <ion-spinner name="crescent"></ion-spinner>
-            <span>Guardando foto…</span>
-          </div>
+          @if (visor?.foto) {
+            <img [src]="visor.foto" [alt]="'Foto de ' + visor.nombre">
+          }
+          @if (!visor?.foto) {
+            <div class="visor-vacio">
+              <ion-icon name="image-outline"></ion-icon>
+              <p>Este producto todavía no tiene foto</p>
+            </div>
+          }
+          @if (subiendoFoto) {
+            <div class="visor-cargando">
+              <ion-spinner name="crescent"></ion-spinner>
+              <span>Guardando foto…</span>
+            </div>
+          }
         </div>
-        <p class="visor-pista" *ngIf="visor?.foto">Toca la imagen para {{ zoom ? 'alejar' : 'acercar' }}</p>
+        @if (visor?.foto) {
+          <p class="visor-pista">Toca la imagen para {{ zoom ? 'alejar' : 'acercar' }}</p>
+        }
 
-        <div class="visor-datos" *ngIf="visor">
-          <span class="badge activo">${{ visor.precio_venta.toFixed(2) }}</span>
-          <span class="badge" [class.alerta]="visor.stock <= 5">Stock: {{ visor.stock }}</span>
-          <span class="badge" *ngIf="visor.categoria">{{ visor.categoria }}</span>
-        </div>
+        @if (visor) {
+          <div class="visor-datos">
+            <span class="badge activo">${{ visor.precio_venta.toFixed(2) }}</span>
+            <span class="badge" [class.alerta]="visor.stock <= 5">Stock: {{ visor.stock }}</span>
+            @if (visor.categoria) {
+              <span class="badge">{{ visor.categoria }}</span>
+            }
+          </div>
+        }
 
         <div class="visor-acciones">
           <ion-button expand="block" shape="round" [disabled]="!fotosDisponibles || subiendoFoto || (visor?.id ?? 0) < 0" (click)="cambiarFotoVisor()">
             <ion-icon slot="start" name="camera-outline"></ion-icon>
             {{ visor?.foto ? 'Cambiar foto' : 'Agregar foto' }}
           </ion-button>
-          <ion-button *ngIf="visor?.foto" expand="block" fill="clear" color="danger" [disabled]="!fotosDisponibles || subiendoFoto" (click)="quitarFotoVisor()">
-            Quitar foto
-          </ion-button>
-          <p class="foto-ayuda" *ngIf="!online">Sin conexión: las fotos se pueden cambiar cuando vuelva Internet.</p>
-          <p class="foto-ayuda" *ngIf="online && (visor?.id ?? 0) < 0">Este producto aún no llega al servidor; agrega la foto cuando se sincronice.</p>
+          @if (visor?.foto) {
+            <ion-button expand="block" fill="clear" color="danger" [disabled]="!fotosDisponibles || subiendoFoto" (click)="quitarFotoVisor()">
+              Quitar foto
+            </ion-button>
+          }
+          @if (!online) {
+            <p class="foto-ayuda">Sin conexión: las fotos se pueden cambiar cuando vuelva Internet.</p>
+          }
+          @if (online && (visor?.id ?? 0) < 0) {
+            <p class="foto-ayuda">Este producto aún no llega al servidor; agrega la foto cuando se sincronice.</p>
+          }
         </div>
       </ion-content>
     </ng-template>

@@ -45,6 +45,10 @@ export const esErrorDeConexion = (err: any): boolean => !err?.response;
  */
 @Injectable({ providedIn: 'root' })
 export class SyncService {
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private network = inject(NetworkService);
+
 
   readonly pendientes = signal<OperacionPendiente[]>([]);
   readonly fallidas = signal<OperacionFallida[]>([]);
@@ -53,12 +57,6 @@ export class SyncService {
   readonly sincronizado$ = new Subject<number>();
 
   private readonly contexto = inject(ContextoService);
-
-  constructor(
-    private storage: StorageService,
-    private api: ApiService,
-    private network: NetworkService,
-  ) { }
 
   /** Se ejecuta al iniciar la app, después de cargar el almacenamiento local. */
   init(): void {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { StorageService } from '../shared/storage.service';
 import { ApiService } from '../shared/api.service';
@@ -11,18 +11,16 @@ import { mensajeError } from '../shared/network.service';
   standalone: false,
 })
 export class LoginPage implements OnInit {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+
 
   email = '';
   password = '';
   showPassword = false;
   loading = false;
   errorMsg = '';
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-  ) { }
 
   ngOnInit() {
     // Si quedó una sesión guardada en el dispositivo, se entra directo sin pedir login.
@@ -39,7 +37,7 @@ export class LoginPage implements OnInit {
     this.errorMsg = '';
 
     if (!this.email || !this.password) {
-      this.errorMsg = 'Completá email y contraseña';
+      this.errorMsg = 'Escribe tu email y tu contraseña';
       return;
     }
 

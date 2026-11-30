@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import axios from 'axios';
 import { Subject } from 'rxjs';
 import { StorageService } from './storage.service';
@@ -23,6 +23,8 @@ import {
  */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
+  private storage = inject(StorageService);
+
 
   private readonly http = axios.create({
     baseURL: environment.apiUrl,
@@ -33,7 +35,7 @@ export class ApiService {
   /** Emite cuando el servidor rechaza el token (401). */
   readonly sesionExpirada$ = new Subject<void>();
 
-  constructor(private storage: StorageService) {
+  constructor() {
     this.http.interceptors.request.use(config => {
       const token = this.storage.get('token');
       if (token && !config.headers.has('Authorization')) {

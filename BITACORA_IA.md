@@ -28,6 +28,7 @@ En este documento registro para qué usé la IA en cada etapa del proyecto: qué
 | 14 | 2026-11-05 | Versión 2.0 | Revisión de requisitos, documentación de endpoints (docs/API.md), versión 2.0.0, APK |
 | 15 | 2026-11-13 | Geolocalización | Ubicación de la tienda, distancia y "estás en la tienda", manejo de permisos y errores |
 | 16 | 2026-11-19 | Sensores | Acelerómetro, orientación (nivel), batería, agitar para actualizar y vibración |
+| 18 | 2026-11-29 | Integración final y auditoría | Validación del token en la API, permisos por rol, pruebas, lint, textos y APK 3.0.0-rc.1 |
 | 17 | 2026-11-24 | Reglas de contexto | Motor de reglas (ubicación, conexión, batería, rol), 4 reglas, pruebas unitarias y diagrama |
 
 ---
@@ -330,6 +331,31 @@ También configuró los headers CORS para permitir peticiones desde el servidor 
 
 ---
 
+## Sesión 18 — Integración final y auditoría técnica
+
+**Prompt:** la descripción de la entrega ("Realizar la integración final del sistema y auditar técnicamente el código desarrollado con apoyo de IA", con lista de pruebas, tabla de errores, correcciones, identificación del código de IA, un ejemplo de código incorrecto de la IA, repositorio y APK preliminar).
+
+**Cómo se auditó:**
+- **Herramientas:** `ng test`, `ng lint`, `ng build` y `php -l`.
+- **Revisión manual:** API, servicios y textos.
+- **Ataque a la API:** peticiones directas, como lo haría un atacante.
+- **Integración:** recorrido completo de la app en el emulador con la API real.
+
+**Hallazgo principal (código de la IA, sesión 2):** el login generaba un token que nunca se guardaba ni se revisaba. La API confiaba en el `usuario_id` del cliente, así que sin iniciar sesión se podían ver las tiendas, los productos y las ganancias de otros, e incluso registrar ventas. Se demostró con peticiones directas (6 de 6 aceptadas).
+
+**Correcciones:**
+- **Sesiones:** tabla `sesiones` con el hash del token; `requerirSesion()`/`requerirMiembro()` con permisos por rol, y `logout.php`.
+- **App:** manda `Authorization: Bearer`, vuelve al login ante un 401, y la cola sin conexión no descarta ventas por una sesión vencida.
+- **Pruebas:** helper de pruebas y specs que comprueban comportamiento (de 16/22 a 36/36).
+- **Lint:** migraciones oficiales de Angular (de 203 errores a 0) y Sass `@use`.
+- **Interfaz:** fuera la marca "NEXUS" y el voseo de la plantilla, y se quitaron los botones sin función.
+
+**Resultados:** 36/36 pruebas unitarias, 21/21 pruebas de permisos en la API, 18/18 pasos de integración en el emulador. Detalle en [docs/AUDITORIA.md](docs/AUDITORIA.md).
+
+**Ajustes del guion de pruebas (no eran errores de la app):** una consulta SQL con "í" que la consola de Windows codificaba mal, un texto que el CSS pone en mayúsculas, y un aviso que desaparecía antes de que el guion lo leyera.
+
+---
+
 ## Código aceptado, modificado o descartado
 
 ### Aceptado sin cambios
@@ -379,6 +405,9 @@ También configuró los headers CORS para permitir peticiones desde el servidor 
 | 17 | La tarjeta de batería se quedaba vacía en el navegador | `navigator.getBattery()` puede tardar mucho o no responder, y la pantalla esperaba sin límite | Límite de 3 s y mensaje "no informa el nivel de batería"; mientras tanto se muestra "Leyendo batería…" | Sí (detectado en la prueba en navegador) |
 | 18 | El emulador se reinició a mitad de la prueba | La PC se quedó sin RAM (0.1 GB libres) por el proceso de Gradle que quedó abierto tras compilar | Detener Gradle (`gradlew --stop`) después de cada compilación | Sí (log `DeadSystemException`) |
 | 19 | Al cambiar de usuario o de tienda, el menú de inicio mostraba los botones del rol anterior | Ionic reutiliza la pantalla de inicio al volver a `/home` y el rol solo se leía en `ngOnInit` | Leer la sesión en `ionViewWillEnter` | Sí (detectado en la prueba de reglas con dos usuarios) |
+| 20 | Cualquiera podía usar la API sin iniciar sesión y hacerse pasar por otro usuario | El token del login nunca se guardaba ni se validaba; la API confiaba en el `usuario_id` del cliente | Tabla `sesiones`, `requerirSesion()`/`requerirMiembro()` y permisos por rol | Sí (auditoría con peticiones directas) |
+| 21 | 6 de 11 archivos de pruebas fallaban | Pruebas autogeneradas sin router ni dependencias, nunca actualizadas | Helper `testing.ts` y pruebas de comportamiento | Sí |
+| 22 | La app decía "NEXUS" y usaba voseo | Restos de la plantilla de la sesión 1 | Marca AbarrApp y español de México | Sí |
 
 ---
 

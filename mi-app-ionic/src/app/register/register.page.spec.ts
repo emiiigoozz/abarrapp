@@ -1,17 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { crearPagina } from '../testing';
 import { RegisterPage } from './register.page';
 
 describe('RegisterPage', () => {
-  let component: RegisterPage;
-  let fixture: ComponentFixture<RegisterPage>;
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(RegisterPage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('muestra el formulario de registro', async () => {
+    const { fixture } = await crearPagina(RegisterPage);
+    expect(fixture.nativeElement.querySelectorAll('ion-input').length).toBeGreaterThanOrEqual(3);
   });
 });

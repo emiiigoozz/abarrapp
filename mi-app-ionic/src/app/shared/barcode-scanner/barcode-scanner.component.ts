@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
 import { IonicModule } from '@ionic/angular/lazy';
 import { BrowserMultiFormatReader, IScannerControls } from '@zxing/browser';
@@ -20,7 +20,7 @@ const HINTS = new Map<DecodeHintType, unknown>([
 @Component({
   selector: 'app-barcode-scanner',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [IonicModule],
   templateUrl: './barcode-scanner.component.html',
   styleUrls: ['./barcode-scanner.component.scss'],
 })

@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal, inject } from '@angular/core';
 import { ApiService } from './api.service';
 import { ErrorUbicacion, GeoService, RADIO_TIENDA_M, Ubicacion } from './geo.service';
 import { NetworkService } from './network.service';
@@ -25,6 +25,12 @@ interface UbicacionVerificada {
  */
 @Injectable({ providedIn: 'root' })
 export class ContextoService {
+  private network = inject(NetworkService);
+  private sensores = inject(SensoresService);
+  private geo = inject(GeoService);
+  private api = inject(ApiService);
+  private storage = inject(StorageService);
+
 
   private readonly online = signal(true);
   private readonly rol = signal<Rol>('lector');
@@ -59,14 +65,6 @@ export class ContextoService {
     const c = this.contexto();
     return c.ubicacion === 'sin_verificar' ? null : new Date(this.ubicacionVerificada()!.fecha);
   });
-
-  constructor(
-    private network: NetworkService,
-    private sensores: SensoresService,
-    private geo: GeoService,
-    private api: ApiService,
-    private storage: StorageService,
-  ) { }
 
   /** Se llama al iniciar la app. */
   init() {

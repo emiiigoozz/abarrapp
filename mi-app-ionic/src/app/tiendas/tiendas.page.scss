@@ -1,4 +1,4 @@
-@import '../../theme/admin-panel';
+@use '../../theme/admin-panel' as *;
 
 .tiendas-actions {
   display: flex;

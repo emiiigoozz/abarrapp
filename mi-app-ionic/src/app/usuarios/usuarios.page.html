@@ -11,7 +11,9 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando"></ion-progress-bar>
+  @if (cargando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
@@ -69,16 +71,24 @@
       </div>
     </div>
 
-    <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+    @if (errorMsg) {
+      <p class="error-msg">{{ errorMsg }}</p>
+    }
 
     <div class="form-actions">
       <ion-button class="save-btn" shape="round" [disabled]="guardando" (click)="guardar()">
-        <ion-spinner *ngIf="guardando" name="crescent"></ion-spinner>
-        <span *ngIf="!guardando">{{ modoEdicion ? 'Actualizar' : 'Registrar' }}</span>
+        @if (guardando) {
+          <ion-spinner name="crescent"></ion-spinner>
+        }
+        @if (!guardando) {
+          <span>{{ modoEdicion ? 'Actualizar' : 'Registrar' }}</span>
+        }
       </ion-button>
-      <ion-button *ngIf="modoEdicion" fill="clear" class="cancel-btn" (click)="cancelarEdicion()">
-        Cancelar
-      </ion-button>
+      @if (modoEdicion) {
+        <ion-button fill="clear" class="cancel-btn" (click)="cancelarEdicion()">
+          Cancelar
+        </ion-button>
+      }
     </div>
   </div>
 
@@ -90,35 +100,37 @@
       </ion-button>
     </div>
 
-    <div class="empty-state" *ngIf="!cargando && usuarios.length === 0">
-      Todavía no hay usuarios registrados.
-    </div>
+    @if (!cargando && usuarios.length === 0) {
+      <div class="empty-state">
+        Todavía no hay usuarios registrados.
+      </div>
+    }
 
-    <div class="user-card" *ngFor="let u of usuarios">
-      <div class="user-info">
-        <div class="user-avatar">{{ u.nombre.charAt(0) }}</div>
-        <div class="user-text">
-          <span class="user-name">{{ u.nombre }}</span>
-          <span class="user-sub">{{ u.usuario ? '@' + u.usuario : 'sin usuario' }} · {{ u.email }}</span>
+    @for (u of usuarios; track u) {
+      <div class="user-card">
+        <div class="user-info">
+          <div class="user-avatar">{{ u.nombre.charAt(0) }}</div>
+          <div class="user-text">
+            <span class="user-name">{{ u.nombre }}</span>
+            <span class="user-sub">{{ u.usuario ? '@' + u.usuario : 'sin usuario' }} · {{ u.email }}</span>
+          </div>
+        </div>
+        <div class="user-meta">
+          <span class="badge rol">{{ u.rol }}</span>
+          <span class="badge" [class.activo]="u.estado === 1" [class.inactivo]="u.estado === 0">
+            {{ u.estado === 1 ? 'Activo' : 'Inactivo' }}
+          </span>
+        </div>
+        <div class="user-actions">
+          <ion-button fill="clear" size="small" (click)="editar(u)">
+            <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button fill="clear" size="small" color="danger" (click)="eliminar(u)">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
         </div>
       </div>
-
-      <div class="user-meta">
-        <span class="badge rol">{{ u.rol }}</span>
-        <span class="badge" [class.activo]="u.estado === 1" [class.inactivo]="u.estado === 0">
-          {{ u.estado === 1 ? 'Activo' : 'Inactivo' }}
-        </span>
-      </div>
-
-      <div class="user-actions">
-        <ion-button fill="clear" size="small" (click)="editar(u)">
-          <ion-icon slot="icon-only" name="create-outline"></ion-icon>
-        </ion-button>
-        <ion-button fill="clear" size="small" color="danger" (click)="eliminar(u)">
-          <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </div>
+    }
   </div>
 
 </ion-content>

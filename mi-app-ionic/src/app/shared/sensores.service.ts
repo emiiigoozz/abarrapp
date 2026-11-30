@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { PluginListenerHandle } from '@capacitor/core';
 import { Motion } from '@capacitor/motion';
 import { Device } from '@capacitor/device';
@@ -54,6 +54,8 @@ const ESPERA_DATOS_MS = 3000;
  */
 @Injectable({ providedIn: 'root' })
 export class SensoresService {
+  private storage = inject(StorageService);
+
 
   /** Aceleración con gravedad (lo que mide el sensor directamente). */
   readonly aceleracion = signal<Vector3 | null>(null);
@@ -83,8 +85,6 @@ export class SensoresService {
   private picos: number[] = [];
   private sobreUmbral = false;
   private ultimaSacudidaMs = 0;
-
-  constructor(private storage: StorageService) { }
 
   get agitarActivo(): boolean {
     return this.storage.get(CLAVE_AGITAR) !== '0';

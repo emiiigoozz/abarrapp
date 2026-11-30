@@ -10,12 +10,12 @@
       <div class="brand-mark">
         <ion-icon name="flash-outline"></ion-icon>
       </div>
-      <span class="brand-name">NEXUS</span>
+      <span class="brand-name">AbarrApp</span>
     </div>
 
     <div class="login-card">
-      <h1 class="title">Creá tu cuenta</h1>
-      <p class="subtitle">Completá tus datos para empezar</p>
+      <h1 class="title">Crea tu cuenta</h1>
+      <p class="subtitle">Completa tus datos para empezar</p>
 
       <form (ngSubmit)="register()" class="login-form">
 
@@ -72,20 +72,24 @@
           </ion-input>
         </div>
 
-        <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
+        @if (errorMsg) {
+          <p class="error-msg">{{ errorMsg }}</p>
+        }
 
         <ion-button expand="block" shape="round" class="login-btn" type="submit" [disabled]="loading">
-          <ion-spinner *ngIf="loading" name="crescent"></ion-spinner>
-          <ng-container *ngIf="!loading">
+          @if (loading) {
+            <ion-spinner name="crescent"></ion-spinner>
+          }
+          @if (!loading) {
             Crear cuenta
             <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
-          </ng-container>
+          }
         </ion-button>
 
       </form>
 
       <p class="footer-text">
-        ¿Ya tenés cuenta? <a class="signup-link" routerLink="/login">Iniciá sesión</a>
+        ¿Ya tienes cuenta? <a class="signup-link" routerLink="/login">Inicia sesión</a>
       </p>
     </div>
 

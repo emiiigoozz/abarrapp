@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { StorageService } from '../shared/storage.service';
@@ -14,7 +14,16 @@ import { ContextoService } from '../shared/contexto.service';
   styleUrls: ['home.page.scss'],
   standalone: false,
 })
-export class HomePage implements OnInit {
+export class HomePage {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private geo = inject(GeoService);
+  private network = inject(NetworkService);
+  private alertCtrl = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+  private contexto = inject(ContextoService);
+
 
   tiendaNombre = '';
   tiendaRol = '';
@@ -31,19 +40,6 @@ export class HomePage implements OnInit {
   tipoErrorUbicacion: TipoErrorUbicacion | null = null;
   okUbicacion = '';
   readonly radioTienda = RADIO_TIENDA_M;
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private geo: GeoService,
-    private network: NetworkService,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-    private contexto: ContextoService,
-  ) { }
-
-  ngOnInit() { }
 
   /**
    * Ionic reutiliza esta pantalla al volver a /home (por ejemplo, después de cerrar sesión y entrar

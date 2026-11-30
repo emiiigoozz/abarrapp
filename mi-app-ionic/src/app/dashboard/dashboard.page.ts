@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import Chart from 'chart.js/auto';
 import { Subscription } from 'rxjs';
@@ -18,6 +18,15 @@ import { AlertaPerdida, AlertaStock, GananciaDia, Resumen, TopProducto } from '.
   standalone: false,
 })
 export class DashboardPage implements OnInit, AfterViewInit, OnDestroy {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private sync = inject(SyncService);
+  private cdr = inject(ChangeDetectorRef);
+  private sensores = inject(SensoresService);
+  private toastCtrl = inject(ToastController);
+  private contexto = inject(ContextoService);
+
 
   private syncSub?: Subscription;
   private yaEntro = false;
@@ -35,17 +44,6 @@ export class DashboardPage implements OnInit, AfterViewInit, OnDestroy {
   topProductos: TopProducto[] = [];
   stockBajo: AlertaStock[] = [];
   productosConPerdida: AlertaPerdida[] = [];
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private sync: SyncService,
-    private cdr: ChangeDetectorRef,
-    private sensores: SensoresService,
-    private toastCtrl: ToastController,
-    private contexto: ContextoService,
-  ) { }
 
   ngOnInit() {
     if (!this.storage.get('token')) {

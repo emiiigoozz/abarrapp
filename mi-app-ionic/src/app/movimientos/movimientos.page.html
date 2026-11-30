@@ -11,7 +11,9 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando"></ion-progress-bar>
+  @if (cargando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
@@ -33,144 +35,170 @@
   </div>
 
   <!-- Reglas de contexto: modo de venta según ubicación, conexión, batería y rol -->
-  <div class="regla-banner" *ngIf="modo === 'vender'"
-    [ngClass]="!contexto.decision().puedeVender ? 'modo-bloqueado' : contexto.decision().avisoVenta ? 'modo-cola' : 'modo-servidor'">
-    <ion-icon [name]="!contexto.decision().puedeVender ? 'lock-closed-outline' : contexto.decision().modoVenta === 'cola' ? 'cloud-offline-outline' : contexto.decision().avisoVenta ? 'warning-outline' : 'storefront-outline'"></ion-icon>
-    <div class="regla-texto">
-      <strong>
-        {{ contexto.decision().tituloVenta }}
-        <span class="regla-ids">{{ contexto.decision().reglasActivas.join(' · ') }}</span>
-      </strong>
-      <span *ngIf="contexto.decision().avisoVenta">{{ contexto.decision().avisoVenta }}</span>
-      <span *ngIf="!contexto.decision().avisoVenta">Estás en la tienda y con conexión: las ventas se registran en el servidor.</span>
-      <span *ngIf="contexto.errorUbicacion()" class="regla-error">{{ contexto.errorUbicacion() }}</span>
+  @if (modo === 'vender') {
+    <div class="regla-banner"
+      [ngClass]="!contexto.decision().puedeVender ? 'modo-bloqueado' : contexto.decision().avisoVenta ? 'modo-cola' : 'modo-servidor'">
+      <ion-icon [name]="!contexto.decision().puedeVender ? 'lock-closed-outline' : contexto.decision().modoVenta === 'cola' ? 'cloud-offline-outline' : contexto.decision().avisoVenta ? 'warning-outline' : 'storefront-outline'"></ion-icon>
+      <div class="regla-texto">
+        <strong>
+          {{ contexto.decision().tituloVenta }}
+          <span class="regla-ids">{{ contexto.decision().reglasActivas.join(' · ') }}</span>
+        </strong>
+        @if (contexto.decision().avisoVenta) {
+          <span>{{ contexto.decision().avisoVenta }}</span>
+        }
+        @if (!contexto.decision().avisoVenta) {
+          <span>Estás en la tienda y con conexión: las ventas se registran en el servidor.</span>
+        }
+        @if (contexto.errorUbicacion()) {
+          <span class="regla-error">{{ contexto.errorUbicacion() }}</span>
+        }
+      </div>
+      @if (contexto.contexto().ubicacion !== 'en_tienda' && contexto.contexto().ubicacion !== 'sin_registro') {
+        <ion-button
+          size="small" fill="outline" shape="round" [disabled]="contexto.verificando()" (click)="contexto.verificarUbicacion()">
+          @if (contexto.verificando()) {
+            <ion-spinner name="crescent"></ion-spinner>
+          }
+          @if (!contexto.verificando()) {
+            <ion-icon slot="start" name="locate-outline"></ion-icon>Verificar ubicación
+          }
+        </ion-button>
+      }
     </div>
-    <ion-button *ngIf="contexto.contexto().ubicacion !== 'en_tienda' && contexto.contexto().ubicacion !== 'sin_registro'"
-      size="small" fill="outline" shape="round" [disabled]="contexto.verificando()" (click)="contexto.verificarUbicacion()">
-      <ion-spinner *ngIf="contexto.verificando()" name="crescent"></ion-spinner>
-      <ng-container *ngIf="!contexto.verificando()"><ion-icon slot="start" name="locate-outline"></ion-icon>Verificar ubicación</ng-container>
-    </ion-button>
-  </div>
+  }
 
-  <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
-  <p class="ok-msg" *ngIf="okMsg">{{ okMsg }}</p>
+  @if (errorMsg) {
+    <p class="error-msg">{{ errorMsg }}</p>
+  }
+  @if (okMsg) {
+    <p class="ok-msg">{{ okMsg }}</p>
+  }
 
   <!-- ============ MODO VENDER: PUNTO DE VENTA ============ -->
-  <div class="pos-layout" *ngIf="modo === 'vender'">
-
-    <aside class="carrito-panel">
-      <div class="carrito-header">
-        <h2>Carrito</h2>
-        <span class="carrito-count">{{ unidadesCarrito }} u.</span>
-      </div>
-
-      <div class="carrito-vacio" *ngIf="carrito.length === 0">
-        Agregá productos desde la lista de la derecha, o escaneá uno.
-      </div>
-
-      <div class="carrito-lista">
-        <div class="carrito-item" *ngFor="let item of carrito">
-          <div class="carrito-item-info">
-            <span class="carrito-item-nombre">{{ item.nombre }}</span>
-            <span class="carrito-item-precio">${{ item.precio_unitario.toFixed(2) }} c/u</span>
+  @if (modo === 'vender') {
+    <div class="pos-layout">
+      <aside class="carrito-panel">
+        <div class="carrito-header">
+          <h2>Carrito</h2>
+          <span class="carrito-count">{{ unidadesCarrito }} u.</span>
+        </div>
+        @if (carrito.length === 0) {
+          <div class="carrito-vacio">
+            Agrega productos desde la lista o escanea uno.
           </div>
-
-          <div class="carrito-item-qty">
-            <button (click)="cambiarCantidad(item, -1)">−</button>
-            <span>{{ item.cantidad }}</span>
-            <button (click)="cambiarCantidad(item, 1)">+</button>
+        }
+        <div class="carrito-lista">
+          @for (item of carrito; track item) {
+            <div class="carrito-item">
+              <div class="carrito-item-info">
+                <span class="carrito-item-nombre">{{ item.nombre }}</span>
+                <span class="carrito-item-precio">${{ item.precio_unitario.toFixed(2) }} c/u</span>
+              </div>
+              <div class="carrito-item-qty">
+                <button (click)="cambiarCantidad(item, -1)">−</button>
+                <span>{{ item.cantidad }}</span>
+                <button (click)="cambiarCantidad(item, 1)">+</button>
+              </div>
+              <span class="carrito-item-subtotal">${{ (item.precio_unitario * item.cantidad).toFixed(2) }}</span>
+              <ion-button fill="clear" size="small" color="danger" class="carrito-item-quitar" (click)="quitarDelCarrito(item)">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              </ion-button>
+            </div>
+          }
+        </div>
+        <div class="carrito-footer">
+          <div class="carrito-total">
+            <span>Total</span>
+            <strong>${{ totalCarrito.toFixed(2) }}</strong>
           </div>
-
-          <span class="carrito-item-subtotal">${{ (item.precio_unitario * item.cantidad).toFixed(2) }}</span>
-
-          <ion-button fill="clear" size="small" color="danger" class="carrito-item-quitar" (click)="quitarDelCarrito(item)">
-            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          <ion-button expand="block" shape="round" class="finalizar-btn" [disabled]="procesandoVenta || carrito.length === 0 || !contexto.decision().puedeVender" (click)="terminarVenta()">
+            @if (procesandoVenta) {
+              <ion-spinner name="crescent"></ion-spinner>
+            }
+            @if (!procesandoVenta) {
+              <span>Terminar venta</span>
+            }
+          </ion-button>
+          <ion-button expand="block" shape="round" fill="outline" class="cancelar-btn" [disabled]="carrito.length === 0" (click)="cancelarVenta()">
+            Cancelar
           </ion-button>
         </div>
-      </div>
-
-      <div class="carrito-footer">
-        <div class="carrito-total">
-          <span>Total</span>
-          <strong>${{ totalCarrito.toFixed(2) }}</strong>
+      </aside>
+      <section class="productos-panel">
+        <div class="productos-toolbar">
+          <div class="input-group busqueda-group">
+            <ion-icon name="search-outline"></ion-icon>
+            <ion-input placeholder="Buscar por nombre o código" [(ngModel)]="busqueda"></ion-input>
+          </div>
+          <ion-button fill="outline" class="scan-cta-small" (click)="mostrarScanner = true">
+            <ion-icon slot="icon-only" name="camera-outline"></ion-icon>
+          </ion-button>
+          <ion-button class="add-product-btn" (click)="abrirAltaRapida()">
+            <ion-icon slot="start" name="add-outline"></ion-icon>
+            Registrar producto
+          </ion-button>
         </div>
-
-        <ion-button expand="block" shape="round" class="finalizar-btn" [disabled]="procesandoVenta || carrito.length === 0 || !contexto.decision().puedeVender" (click)="terminarVenta()">
-          <ion-spinner *ngIf="procesandoVenta" name="crescent"></ion-spinner>
-          <span *ngIf="!procesandoVenta">Terminar venta</span>
-        </ion-button>
-        <ion-button expand="block" shape="round" fill="outline" class="cancelar-btn" [disabled]="carrito.length === 0" (click)="cancelarVenta()">
-          Cancelar
-        </ion-button>
-      </div>
-    </aside>
-
-    <section class="productos-panel">
-      <div class="productos-toolbar">
-        <div class="input-group busqueda-group">
-          <ion-icon name="search-outline"></ion-icon>
-          <ion-input placeholder="Buscar por nombre o código" [(ngModel)]="busqueda"></ion-input>
-        </div>
-        <ion-button fill="outline" class="scan-cta-small" (click)="mostrarScanner = true">
-          <ion-icon slot="icon-only" name="camera-outline"></ion-icon>
-        </ion-button>
-        <ion-button class="add-product-btn" (click)="abrirAltaRapida()">
-          <ion-icon slot="start" name="add-outline"></ion-icon>
-          Registrar producto
-        </ion-button>
-      </div>
-
-      <div class="empty-state" *ngIf="!cargando && productosFiltrados.length === 0">
-        No hay productos que coincidan.
-      </div>
-
-      <div class="producto-row"
-           *ngFor="let p of productosFiltrados; let i = index"
-           [class.par]="i % 2 === 0"
-           [class.sin-stock]="p.stock <= 0"
-           (click)="p.stock > 0 && agregarAlCarrito(p)">
-        <img *ngIf="p.foto" class="producto-row-foto" [src]="p.foto" alt="" loading="lazy" (error)="p.foto = null">
-        <span class="producto-row-nombre">{{ p.nombre }}</span>
-        <span class="producto-row-precio">${{ p.precio_venta.toFixed(2) }}</span>
-        <span class="producto-row-stock" [class.bajo]="p.stock <= 5">Stock: {{ p.stock }}</span>
-      </div>
-    </section>
-  </div>
+        @if (!cargando && productosFiltrados.length === 0) {
+          <div class="empty-state">
+            No hay productos que coincidan.
+          </div>
+        }
+        @for (p of productosFiltrados; track p; let i = $index) {
+          <div class="producto-row"
+            [class.par]="i % 2 === 0"
+            [class.sin-stock]="p.stock <= 0"
+            (click)="p.stock > 0 && agregarAlCarrito(p)">
+            @if (p.foto) {
+              <img class="producto-row-foto" [src]="p.foto" alt="" loading="lazy" (error)="p.foto = null">
+            }
+            <span class="producto-row-nombre">{{ p.nombre }}</span>
+            <span class="producto-row-precio">${{ p.precio_venta.toFixed(2) }}</span>
+            <span class="producto-row-stock" [class.bajo]="p.stock <= 5">Stock: {{ p.stock }}</span>
+          </div>
+        }
+      </section>
+    </div>
+  }
 
   <!-- ============ MODO RECIBIR: ENTRADA SIMPLE ============ -->
-  <div class="form-card" *ngIf="modo === 'recibir'">
-    <h2 class="form-title">Registrar entrada de mercancía</h2>
-
-    <ion-button expand="block" fill="outline" class="scan-cta" (click)="mostrarScanner = true">
-      <ion-icon slot="start" name="camera-outline"></ion-icon>
-      Escanear con cámara
-    </ion-button>
-    <p class="scan-hid-hint">
-      Si tenés una pistola lectora conectada, podés escanear directamente en esta pantalla sin tocar nada.
-    </p>
-
-    <div class="form-grid">
-      <div class="input-group">
-        <ion-icon name="cube-outline"></ion-icon>
-        <select class="native-select" [(ngModel)]="producto_id">
-          <option [ngValue]="null" disabled>Elegí un producto</option>
-          <option *ngFor="let p of productos" [ngValue]="p.id">{{ p.nombre }} (stock: {{ p.stock }})</option>
-        </select>
-      </div>
-
-      <div class="input-group">
-        <ion-icon name="calculator-outline"></ion-icon>
-        <ion-input type="number" placeholder="Cantidad recibida" [(ngModel)]="cantidad"></ion-input>
-      </div>
-    </div>
-
-    <div class="form-actions">
-      <ion-button class="save-btn" shape="round" [disabled]="guardandoEntrada" (click)="registrarEntrada()">
-        <ion-spinner *ngIf="guardandoEntrada" name="crescent"></ion-spinner>
-        <span *ngIf="!guardandoEntrada">Registrar entrada</span>
+  @if (modo === 'recibir') {
+    <div class="form-card">
+      <h2 class="form-title">Registrar entrada de mercancía</h2>
+      <ion-button expand="block" fill="outline" class="scan-cta" (click)="mostrarScanner = true">
+        <ion-icon slot="start" name="camera-outline"></ion-icon>
+        Escanear con cámara
       </ion-button>
+      <p class="scan-hid-hint">
+        Si tienes una pistola lectora conectada, puedes escanear directamente en esta pantalla sin tocar nada.
+      </p>
+      <div class="form-grid">
+        <div class="input-group">
+          <ion-icon name="cube-outline"></ion-icon>
+          <select class="native-select" [(ngModel)]="producto_id">
+            <option [ngValue]="null" disabled>Elige un producto</option>
+            @for (p of productos; track p) {
+              <option [ngValue]="p.id">{{ p.nombre }} (stock: {{ p.stock }})</option>
+            }
+          </select>
+        </div>
+        <div class="input-group">
+          <ion-icon name="calculator-outline"></ion-icon>
+          <ion-input type="number" placeholder="Cantidad recibida" [(ngModel)]="cantidad"></ion-input>
+        </div>
+      </div>
+      <div class="form-actions">
+        <ion-button class="save-btn" shape="round" [disabled]="guardandoEntrada" (click)="registrarEntrada()">
+          @if (guardandoEntrada) {
+            <ion-spinner name="crescent"></ion-spinner>
+          }
+          @if (!guardandoEntrada) {
+            <span>Registrar entrada</span>
+          }
+        </ion-button>
+      </div>
     </div>
-  </div>
+  }
 
   <!-- ============ MOVIMIENTOS RECIENTES ============ -->
   <div class="list-section">
@@ -181,71 +209,83 @@
       </ion-button>
     </div>
 
-    <div class="empty-state" *ngIf="!cargando && movimientos.length === 0">
-      Todavía no hay movimientos registrados.
-    </div>
+    @if (!cargando && movimientos.length === 0) {
+      <div class="empty-state">
+        Todavía no hay movimientos registrados.
+      </div>
+    }
 
-    <div class="item-card" *ngFor="let m of movimientos">
-      <div class="item-info">
-        <div class="item-avatar">{{ m.producto_nombre.charAt(0) }}</div>
-        <div class="item-text">
-          <span class="item-name">{{ m.producto_nombre }}</span>
-          <span class="item-sub">{{ m.fecha }} · {{ m.cantidad }} unidades</span>
+    @for (m of movimientos; track m) {
+      <div class="item-card">
+        <div class="item-info">
+          <div class="item-avatar">{{ m.producto_nombre.charAt(0) }}</div>
+          <div class="item-text">
+            <span class="item-name">{{ m.producto_nombre }}</span>
+            <span class="item-sub">{{ m.fecha }} · {{ m.cantidad }} unidades</span>
+          </div>
+        </div>
+        <div class="item-meta">
+          <span class="badge" [class.entrada]="m.tipo === 'entrada'" [class.salida]="m.tipo === 'salida'">
+            {{ m.tipo === 'entrada' ? 'Entrada' : 'Venta' }}
+          </span>
+          @if (m.tipo === 'salida') {
+            <span class="badge activo">+${{ ganancia(m).toFixed(2) }}</span>
+          }
+          @if (m.pendiente) {
+            <span class="badge pendiente">Pendiente</span>
+          }
         </div>
       </div>
-
-      <div class="item-meta">
-        <span class="badge" [class.entrada]="m.tipo === 'entrada'" [class.salida]="m.tipo === 'salida'">
-          {{ m.tipo === 'entrada' ? 'Entrada' : 'Venta' }}
-        </span>
-        <span class="badge activo" *ngIf="m.tipo === 'salida'">+${{ ganancia(m).toFixed(2) }}</span>
-        <span class="badge pendiente" *ngIf="m.pendiente">Pendiente</span>
-      </div>
-    </div>
+    }
   </div>
 
-  <app-barcode-scanner
-    *ngIf="mostrarScanner"
-    (scanned)="onCodigoEscaneado($event)"
-    (closed)="mostrarScanner = false">
-  </app-barcode-scanner>
+  @if (mostrarScanner) {
+    <app-barcode-scanner
+      (scanned)="onCodigoEscaneado($event)"
+      (closed)="mostrarScanner = false">
+    </app-barcode-scanner>
+  }
 
   <!-- ============ MODAL: ALTA RÁPIDA DE PRODUCTO ============ -->
-  <div class="alta-rapida-overlay" *ngIf="mostrarAltaRapida">
-    <div class="alta-rapida-card">
-      <h2 class="form-title">Registrar producto rápido</h2>
-
-      <div class="form-grid">
-        <div class="input-group">
-          <ion-icon name="pricetag-outline"></ion-icon>
-          <ion-input type="text" placeholder="Nombre del producto" [(ngModel)]="nuevoNombre"></ion-input>
+  @if (mostrarAltaRapida) {
+    <div class="alta-rapida-overlay">
+      <div class="alta-rapida-card">
+        <h2 class="form-title">Registrar producto rápido</h2>
+        <div class="form-grid">
+          <div class="input-group">
+            <ion-icon name="pricetag-outline"></ion-icon>
+            <ion-input type="text" placeholder="Nombre del producto" [(ngModel)]="nuevoNombre"></ion-input>
+          </div>
+          <div class="input-group">
+            <ion-icon name="barcode-outline"></ion-icon>
+            <ion-input type="text" placeholder="Código de barras (opcional)" [(ngModel)]="nuevoCodigo"></ion-input>
+          </div>
+          <div class="input-group">
+            <ion-icon name="cash-outline"></ion-icon>
+            <ion-input type="number" placeholder="Costo" [(ngModel)]="nuevoCosto"></ion-input>
+          </div>
+          <div class="input-group">
+            <ion-icon name="pricetags-outline"></ion-icon>
+            <ion-input type="number" placeholder="Precio de venta" [(ngModel)]="nuevoPrecio"></ion-input>
+          </div>
+          <div class="input-group">
+            <ion-icon name="cube-outline"></ion-icon>
+            <ion-input type="number" placeholder="Stock inicial" [(ngModel)]="nuevoStock"></ion-input>
+          </div>
         </div>
-        <div class="input-group">
-          <ion-icon name="barcode-outline"></ion-icon>
-          <ion-input type="text" placeholder="Código de barras (opcional)" [(ngModel)]="nuevoCodigo"></ion-input>
+        <div class="form-actions">
+          <ion-button class="save-btn" shape="round" [disabled]="guardandoProducto" (click)="guardarProductoRapido()">
+            @if (guardandoProducto) {
+              <ion-spinner name="crescent"></ion-spinner>
+            }
+            @if (!guardandoProducto) {
+              <span>Guardar y agregar</span>
+            }
+          </ion-button>
+          <ion-button fill="clear" class="cancel-btn" (click)="cerrarAltaRapida()">Cancelar</ion-button>
         </div>
-        <div class="input-group">
-          <ion-icon name="cash-outline"></ion-icon>
-          <ion-input type="number" placeholder="Costo" [(ngModel)]="nuevoCosto"></ion-input>
-        </div>
-        <div class="input-group">
-          <ion-icon name="pricetags-outline"></ion-icon>
-          <ion-input type="number" placeholder="Precio de venta" [(ngModel)]="nuevoPrecio"></ion-input>
-        </div>
-        <div class="input-group">
-          <ion-icon name="cube-outline"></ion-icon>
-          <ion-input type="number" placeholder="Stock inicial" [(ngModel)]="nuevoStock"></ion-input>
-        </div>
-      </div>
-
-      <div class="form-actions">
-        <ion-button class="save-btn" shape="round" [disabled]="guardandoProducto" (click)="guardarProductoRapido()">
-          <ion-spinner *ngIf="guardandoProducto" name="crescent"></ion-spinner>
-          <span *ngIf="!guardandoProducto">Guardar y agregar</span>
-        </ion-button>
-        <ion-button fill="clear" class="cancel-btn" (click)="cerrarAltaRapida()">Cancelar</ion-button>
       </div>
     </div>
-  </div>
+  }
 
 </ion-content>

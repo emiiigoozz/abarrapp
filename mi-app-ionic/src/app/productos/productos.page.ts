@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ActionSheetController, AlertController, ToastController } from '@ionic/angular';
 import { SensoresService } from '../shared/sensores.service';
@@ -21,6 +21,20 @@ const GUARDADO_LOCAL = 'Guardado en el teléfono: se enviará al servidor cuando
   standalone: false,
 })
 export class ProductosPage implements OnInit, OnDestroy {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private sync = inject(SyncService);
+  private alertCtrl = inject(AlertController);
+  private actionSheetCtrl = inject(ActionSheetController);
+  private fotos = inject(FotoService);
+  private network = inject(NetworkService);
+  private cdr = inject(ChangeDetectorRef);
+  private sensores = inject(SensoresService);
+  private toastCtrl = inject(ToastController);
+  private contexto = inject(ContextoService);
+  private hidScanner = inject(HidScannerService);
+
 
   private tiendaId = 0;
 
@@ -57,22 +71,6 @@ export class ProductosPage implements OnInit, OnDestroy {
   private syncSub?: Subscription;
   private redSub?: Subscription;
   private yaEntro = false;
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private sync: SyncService,
-    private alertCtrl: AlertController,
-    private actionSheetCtrl: ActionSheetController,
-    private fotos: FotoService,
-    private network: NetworkService,
-    private cdr: ChangeDetectorRef,
-    private sensores: SensoresService,
-    private toastCtrl: ToastController,
-    private contexto: ContextoService,
-    private hidScanner: HidScannerService,
-  ) { }
 
   ngOnInit() {
     if (!this.storage.get('token')) {
@@ -379,7 +377,7 @@ export class ProductosPage implements OnInit, OnDestroy {
   async eliminar(p: Producto) {
     const alert = await this.alertCtrl.create({
       header: 'Eliminar producto',
-      message: `¿Seguro que querés eliminar "${p.nombre}"? También se borrará su historial de movimientos.`,
+      message: `¿Seguro que quieres eliminar "${p.nombre}"? También se borrará su historial de movimientos.`,
       buttons: [
         { text: 'Cancelar', role: 'cancel' },
         {

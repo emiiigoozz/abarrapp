@@ -7,16 +7,24 @@
   </div>
 
   <div class="scanner-body">
-    <video #video class="scanner-video" *ngIf="!errorMsg"></video>
-    <div class="scanner-frame" *ngIf="listo && !errorMsg"></div>
+    @if (!errorMsg) {
+      <video #video class="scanner-video"></video>
+    }
+    @if (listo && !errorMsg) {
+      <div class="scanner-frame"></div>
+    }
 
-    <div class="scanner-error" *ngIf="errorMsg">
-      <ion-icon name="camera-outline"></ion-icon>
-      <p>{{ errorMsg }}</p>
-    </div>
+    @if (errorMsg) {
+      <div class="scanner-error">
+        <ion-icon name="camera-outline"></ion-icon>
+        <p>{{ errorMsg }}</p>
+      </div>
+    }
   </div>
 
-  <p class="scanner-hint" *ngIf="!errorMsg">
-    Alejá el código de barras unos 20-30 cm de la cámara y mantenelo derecho y bien iluminado
-  </p>
+  @if (!errorMsg) {
+    <p class="scanner-hint">
+      Alejá el código de barras unos 20-30 cm de la cámara y mantenelo derecho y bien iluminado
+    </p>
+  }
 </div>

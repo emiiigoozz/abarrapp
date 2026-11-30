@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { StorageService } from '../shared/storage.service';
@@ -13,6 +13,12 @@ import { Tienda } from '../models';
   standalone: false,
 })
 export class TiendasPage implements OnInit {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+  private alertCtrl = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+
 
   private usuarioId!: number;
 
@@ -21,14 +27,6 @@ export class TiendasPage implements OnInit {
   procesando = false;
   errorMsg = '';
   okMsg = '';
-
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-    private alertCtrl: AlertController,
-    private cdr: ChangeDetectorRef,
-  ) { }
 
   ngOnInit() {
     const userRaw = this.storage.get('user');

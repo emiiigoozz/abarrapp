@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, inject } from '@angular/core';
 import { GRAVEDAD, SensoresService, UMBRAL_SACUDIDA, Vector3 } from '../shared/sensores.service';
 
 /** Rango que se dibuja en las barras de cada eje (m/s²). */
@@ -16,6 +16,8 @@ const BATERIA_BAJA = 20;
   standalone: false,
 })
 export class SensoresPage {
+  readonly s = inject(SensoresService);
+
 
   readonly gravedad = GRAVEDAD;
   readonly umbral = UMBRAL_SACUDIDA;
@@ -44,8 +46,6 @@ export class SensoresPage {
       nivelado: Math.abs(o.beta) <= TOLERANCIA_NIVEL && Math.abs(o.gamma) <= TOLERANCIA_NIVEL,
     };
   });
-
-  constructor(readonly s: SensoresService) { }
 
   async ionViewWillEnter() {
     this.agitarActivo = this.s.agitarActivo;

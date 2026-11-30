@@ -69,6 +69,30 @@ Todos los endpoints responden `Access-Control-Allow-Origin: *` y atienden la pet
 
 ---
 
+### Autenticación de las peticiones
+
+Todas las peticiones, salvo `login.php` y `register.php`, deben llevar el token que entregó el login:
+
+```
+Authorization: Bearer 9f652ccde389…   (64 caracteres hexadecimales)
+```
+
+- **Identidad:** el servidor identifica al usuario por el token. El `usuario_id` que algunas peticiones todavía mandan **se ignora**.
+- **Almacenamiento:** el token se guarda en la tabla `sesiones` como hash SHA-256 y vence a los 30 días.
+- **Permisos:** en los endpoints de una tienda, además, el usuario debe ser miembro aceptado con un rol permitido.
+
+| Operación | Roles permitidos |
+|---|---|
+| Ver productos, movimientos y dashboard | admin, trabajador, lector |
+| Registrar ventas y entradas | admin, trabajador |
+| Crear, editar o borrar productos; fotos; ubicación de la tienda; miembros | admin |
+| Usuarios del sistema | admin de al menos una tienda |
+
+| Código | Significado |
+|---|---|
+| 401 | Falta el token, no existe, venció o la cuenta está desactivada. La app regresa al login |
+| 403 | El usuario no pertenece a esa tienda o su rol no permite la acción |
+
 ## Resumen de endpoints
 
 | # | Método | Endpoint | Descripción | Método en `ApiService` |
@@ -96,8 +120,9 @@ Todos los endpoints responden `Access-Control-Allow-Origin: *` y atienden la pet
 | 20 | POST | `/usuarios.php` | Crear usuario | `crearUsuario()` |
 | 21 | PUT | `/usuarios.php?id=` | Editar usuario | `actualizarUsuario()` |
 | 22 | DELETE | `/usuarios.php?id=` | Borrar usuario | `eliminarUsuario()` |
+| 23 | POST | `/logout.php` | Cerrar sesión (invalida el token) | automático al cerrar sesión |
 
-**Total:** 10 archivos PHP y 23 operaciones.
+**Total:** 11 archivos PHP y 24 operaciones.
 
 ---
 
@@ -386,5 +411,5 @@ Mismo cuerpo. Si `password` va vacío, se conserva la contraseña anterior.
 
 ## Limitaciones
 
-- La API todavía **no valida el token** en cada petición. Los permisos por rol de tiendas y productos se aplican en la app; solo `miembros.php` revisa en el servidor que quien llama sea admin.
+- La API se usa por HTTP. En producción debe ir por HTTPS, porque el token viaja en cada petición.
 - Las rutas son archivos PHP (`productos.php?id=`), no rutas REST anidadas (`/tiendas/3/productos/12`).

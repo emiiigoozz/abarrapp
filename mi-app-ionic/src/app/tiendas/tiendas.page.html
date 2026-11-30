@@ -8,7 +8,9 @@
     </ion-buttons>
   </ion-toolbar>
   <!-- Loading: visible mientras hay una petición a la API en curso -->
-  <ion-progress-bar type="indeterminate" *ngIf="cargando || procesando"></ion-progress-bar>
+  @if (cargando || procesando) {
+    <ion-progress-bar type="indeterminate"></ion-progress-bar>
+  }
 </ion-header>
 
 <ion-content [fullscreen]="true" class="admin-content">
@@ -24,8 +26,12 @@
     </ion-button>
   </div>
 
-  <p class="error-msg" *ngIf="errorMsg">{{ errorMsg }}</p>
-  <p class="ok-msg" *ngIf="okMsg">{{ okMsg }}</p>
+  @if (errorMsg) {
+    <p class="error-msg">{{ errorMsg }}</p>
+  }
+  @if (okMsg) {
+    <p class="ok-msg">{{ okMsg }}</p>
+  }
 
   <div class="list-section">
     <div class="list-header">
@@ -35,27 +41,34 @@
       </ion-button>
     </div>
 
-    <div class="empty-state" *ngIf="!cargando && tiendas.length === 0">
-      Todavía no formás parte de ninguna tienda. Creá una o unite con un código.
-    </div>
+    @if (!cargando && tiendas.length === 0) {
+      <div class="empty-state">
+        Todavía no formas parte de ninguna tienda. Crea una o únete con un código.
+      </div>
+    }
 
-    <div class="item-card tienda-card" *ngFor="let t of tiendas" [class.pendiente]="t.estado === 'pendiente'" (click)="entrar(t)">
-      <div class="item-info">
-        <div class="item-avatar">{{ t.nombre.charAt(0) }}</div>
-        <div class="item-text">
-          <span class="item-name">{{ t.nombre }}</span>
-          <span class="item-sub" *ngIf="t.rol === 'admin'">Código: {{ t.codigo_invitacion }}</span>
-          <span class="item-sub" *ngIf="t.rol !== 'admin'">{{ t.estado === 'pendiente' ? 'Esperando aprobación' : 'Miembro' }}</span>
+    @for (t of tiendas; track t) {
+      <div class="item-card tienda-card" [class.pendiente]="t.estado === 'pendiente'" (click)="entrar(t)">
+        <div class="item-info">
+          <div class="item-avatar">{{ t.nombre.charAt(0) }}</div>
+          <div class="item-text">
+            <span class="item-name">{{ t.nombre }}</span>
+            @if (t.rol === 'admin') {
+              <span class="item-sub">Código: {{ t.codigo_invitacion }}</span>
+            }
+            @if (t.rol !== 'admin') {
+              <span class="item-sub">{{ t.estado === 'pendiente' ? 'Esperando aprobación' : 'Miembro' }}</span>
+            }
+          </div>
+        </div>
+        <div class="item-meta">
+          <span class="badge rol">{{ t.rol }}</span>
+          <span class="badge" [class.activo]="t.estado === 'aceptado'" [class.alerta]="t.estado === 'pendiente'">
+            {{ t.estado === 'aceptado' ? 'Activo' : 'Pendiente' }}
+          </span>
         </div>
       </div>
-
-      <div class="item-meta">
-        <span class="badge rol">{{ t.rol }}</span>
-        <span class="badge" [class.activo]="t.estado === 'aceptado'" [class.alerta]="t.estado === 'pendiente'">
-          {{ t.estado === 'aceptado' ? 'Activo' : 'Pendiente' }}
-        </span>
-      </div>
-    </div>
+    }
   </div>
 
 </ion-content>

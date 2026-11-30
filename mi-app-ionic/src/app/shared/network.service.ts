@@ -41,16 +41,16 @@ export class NetworkService {
  */
 export function mensajeError(err: any, porDefecto: string): string {
   if (!conectado) {
-    return 'Sin conexión a internet. Revisá tu Wi-Fi o datos e intentá de nuevo.';
+    return 'Sin conexión a internet. Revisa tu Wi-Fi o tus datos e intenta de nuevo.';
   }
   if (err?.code === 'ECONNABORTED') {
-    return 'El servidor tardó demasiado en responder. Intentá de nuevo.';
+    return 'El servidor tardó demasiado en responder. Intenta de nuevo.';
   }
   if (!err?.response) {
-    return 'No se pudo conectar con el servidor. Verificá que esté encendido.';
+    return 'No se pudo conectar con el servidor. Verifica que esté encendido.';
   }
   if (err.response.status >= 500) {
-    return 'Ocurrió un error en el servidor. Intentá más tarde.';
+    return 'Ocurrió un error en el servidor. Intenta más tarde.';
   }
   return err.response.data?.message || porDefecto;
 }

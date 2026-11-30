@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { StorageService } from '../shared/storage.service';
 import { ApiService } from '../shared/api.service';
@@ -11,6 +11,10 @@ import { mensajeError } from '../shared/network.service';
   standalone: false,
 })
 export class RegisterPage {
+  private router = inject(Router);
+  private storage = inject(StorageService);
+  private api = inject(ApiService);
+
 
   nombre = '';
   email = '';
@@ -20,12 +24,6 @@ export class RegisterPage {
   loading = false;
   errorMsg = '';
 
-  constructor(
-    private router: Router,
-    private storage: StorageService,
-    private api: ApiService,
-  ) { }
-
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
@@ -34,7 +32,7 @@ export class RegisterPage {
     this.errorMsg = '';
 
     if (!this.nombre || !this.email || !this.password || !this.confirmPassword) {
-      this.errorMsg = 'Completá todos los campos';
+      this.errorMsg = 'Completa todos los campos';
       return;
     }
 

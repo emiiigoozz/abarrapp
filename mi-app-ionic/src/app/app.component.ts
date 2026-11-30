@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, signal, inject } from '@angular/core';
 import { AlertController, ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 import { NetworkService } from './shared/network.service';
@@ -16,6 +16,14 @@ type Estado = 'online' | 'offline' | 'sincronizando' | 'pendientes' | 'fallidas'
   standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
+  private network = inject(NetworkService);
+  readonly sync = inject(SyncService);
+  private toastCtrl = inject(ToastController);
+  private alertCtrl = inject(AlertController);
+  private api = inject(ApiService);
+  private storage = inject(StorageService);
+  private router = inject(Router);
+
 
   // Signals: la app es zoneless, así la barra se actualiza sola cuando cambia la red o la cola.
   readonly online = signal(true);
@@ -46,16 +54,6 @@ export class AppComponent implements OnInit, OnDestroy {
   })[this.estado()]);
 
   private subs: Subscription[] = [];
-
-  constructor(
-    private network: NetworkService,
-    readonly sync: SyncService,
-    private toastCtrl: ToastController,
-    private alertCtrl: AlertController,
-    private api: ApiService,
-    private storage: StorageService,
-    private router: Router,
-  ) {}
 
   ngOnInit() {
     this.online.set(this.network.online);

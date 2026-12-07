@@ -1,4 +1,4 @@
-# AbarrApp v3.0 (candidata) — Inventario y punto de venta para tiendas de abarrotes
+# AbarrApp v3.0 — Inventario y punto de venta para tiendas de abarrotes
 
 AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que permite a los dueños de tiendas de abarrotes controlar su inventario, vender con un carrito tipo punto de venta y ver cuánto están ganando en realidad.
 
@@ -6,11 +6,13 @@ AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que
 
 | | |
 |---|---|
-| Versión | 3.0.0-rc.1 (integración final y auditoría) |
+| Versión | **3.0.0** (entrega final, etiqueta `v3.0.0`) |
 | Plataforma probada | Android 17 (emulador Pixel 9) y navegador |
 | Video demostrativo | _(pega aquí el enlace al video)_ |
 | Bitácora de IA | [BITACORA_IA.md](BITACORA_IA.md) |
 | Documentación de la API | [docs/API.md](docs/API.md) |
+| Diagrama de arquitectura | [docs/arquitectura.png](docs/arquitectura.png) |
+| Evidencias de pruebas | [docs/PRUEBAS.md](docs/PRUEBAS.md) |
 | Auditoría técnica | [docs/AUDITORIA.md](docs/AUDITORIA.md) |
 
 ---
@@ -48,27 +50,38 @@ AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que
 
 | Versión | Qué se agregó |
 |---|---|
-| 1.0.0 | Proyecto Ionic, navegación, CRUD, inventario por tienda, persistencia local, manejo de errores, modo offline de solo lectura |
-| 3.0.0-rc.1 | Integración final y **auditoría**: la API valida el token de sesión y el rol en cada petición, cierre de sesión en el servidor, 36 pruebas unitarias, lint sin errores, textos en español de México, sin botones falsos. Incluye geolocalización, sensores y reglas de contexto. Detalle en [docs/AUDITORIA.md](docs/AUDITORIA.md) |
+| 3.0.0 | **Entrega final.** Integra todo lo anterior. Agrega: README técnico, diagrama de arquitectura, evidencias de pruebas y scripts de prueba en `pruebas/` |
+| 3.0.0-rc.1 | Integración final y **auditoría**: la API valida el token de sesión y el rol en cada petición, cierre de sesión en el servidor, 36 pruebas unitarias, lint sin errores, textos en español de México, sin botones falsos. Detalle en [docs/AUDITORIA.md](docs/AUDITORIA.md) |
+| 2.0 → 3.0 | **Geolocalización** (ubicación de la tienda y distancia), **sensores** (acelerómetro, orientación, batería y vibración) y **reglas de contexto** |
 | 2.0.0 | Servicio Angular único para la API (`ApiService`), loading en todas las peticiones, **sincronización offline** con cola de cambios y barra de estado, **fotos de productos** (cámara y galería), documentación de endpoints |
+| 1.0.0 | Proyecto Ionic, navegación, CRUD, inventario por tienda, persistencia local, manejo de errores, modo offline de solo lectura |
 
-## Cómo cumple cada requisito de la v2.0
+## Cómo cumple cada requisito de la entrega final
 
 | Requisito | Dónde está |
 |---|---|
-| Todo lo de la Unidad I | Proyecto Ionic, [navegación](#navegación), [modelo de datos](#modelo-de-datos), CRUD, persistencia, README y bitácora (v1.0, etiqueta `v1.0.0`) |
-| Arquitectura cliente-servidor | [Arquitectura](#arquitectura): app Ionic → API REST en PHP → MySQL |
-| API REST | `api-login/`: 10 endpoints, 22 operaciones con GET, POST, PUT y DELETE |
-| CRUD remoto | Productos, usuarios, tiendas y miembros, todo contra la API (`ApiService`) |
-| Persistencia local | [Persistencia y modo offline](#persistencia-y-modo-offline): Capacitor Preferences (sesión, caché, carrito y cola) |
-| Sincronización | [Sincronización](#sincronización-syncservice): cola de cambios offline que se envía sola al volver la red |
-| Manejo de errores de red | [Manejo de errores](#manejo-de-errores): `mensajeError()` y barra de estado |
-| Elemento multimedia | Fotos de productos con cámara y galería, y visor con zoom |
-| Interfaz funcional | 9 pantallas Ionic; lista responsiva de 1 a 3 columnas |
-| Repositorio | Este repositorio, etiqueta `v2.0.0` |
-| APK / demostración | [Compilar el APK](#4-compilar-y-ejecutar-en-android); APK de depuración v2.0.0 |
-| Documentación de endpoints | [docs/API.md](docs/API.md) |
-| Bitácora de IA | [BITACORA_IA.md](BITACORA_IA.md) |
+| Ionic + Angular + TypeScript | Ionic 9, Angular 22 y TypeScript; ver [Tecnologías](#tecnologías) |
+| Navegación | 11 pantallas con rutas lazy y botones según el rol; ver [Navegación](#navegación) |
+| Persistencia local | Capacitor Preferences: sesión, caché, carrito, cola y preferencias; ver [Persistencia y modo offline](#persistencia-y-modo-offline) |
+| CRUD | Productos, usuarios, tiendas y miembros, contra la API |
+| Arquitectura cliente-servidor | App Ionic → API REST PHP → MySQL; ver [Arquitectura](#arquitectura) y el [diagrama](docs/arquitectura.png) |
+| API REST | `api-login/`: 12 archivos, 24 operaciones (GET, POST, PUT, DELETE); ver [docs/API.md](docs/API.md) |
+| Base de datos remota | MySQL/MariaDB `login_app`: 6 tablas (usuarios, sesiones, tiendas, tienda_miembros, productos, movimientos); ver [Modelo de datos](#modelo-de-datos) |
+| Trabajo offline | Caché de lectura y **cola de cambios** (ventas, entradas y productos) |
+| Recuperación de conexión | `SyncService` envía la cola en orden al volver la red; barra de estado y avisos |
+| Multimedia | Fotos de productos con cámara y galería, visor con zoom y escáner de códigos de barras |
+| Geolocalización | Ubicación de la tienda, distancia y "estás en la tienda" (`GeoService`) |
+| Al menos un sensor | Acelerómetro, giroscopio, orientación y batería; vibración al agitar (pantalla `/sensores`) |
+| Comportamiento dependiente del contexto | 4 reglas: ubicación + conexión + batería + rol; ver [docs/REGLAS.md](docs/REGLAS.md) |
+| Manejo de permisos | Ubicación (con explicación antes de volver a pedirlo), cámara y galería (mensaje si se niega) y movimiento en iOS. En el servidor: **rol por tienda en cada petición** |
+| Manejo de errores | `mensajeError()` distingue sin Internet, servidor caído, tiempo agotado y errores del servidor; sesión expirada; GPS apagado; sensor ausente |
+| Repositorio Git con historial | Este repositorio: historial desde septiembre y etiquetas `v1.0.0`, `v2.0.0`, `v3.0.0-rc.1` y `v3.0.0` |
+| APK instalable | [Compilar el APK](#4-compilar-y-ejecutar-en-android); APK de depuración v3.0.0 |
+| Video demostrativo | Enlace al inicio de este README |
+| README técnico | Este documento |
+| Diagrama de arquitectura | [docs/arquitectura.png](docs/arquitectura.png) |
+| Evidencias de pruebas | [docs/PRUEBAS.md](docs/PRUEBAS.md): 37 unitarias, 21 de la API y 19 pasos de integración, con capturas |
+| Bitácora de desarrollo con IA | [BITACORA_IA.md](BITACORA_IA.md): 19 sesiones, problemas y correcciones |
 
 ## Tecnologías
 
@@ -84,18 +97,26 @@ AbarrApp es una aplicación móvil hecha con **Ionic + Angular + Capacitor** que
 
 ## Arquitectura
 
-```
-┌──────────────────────── App Ionic (Android / navegador) ────────────────────────┐
-│  Páginas (login, tiendas, home, productos, movimientos, dashboard, ...)        │
-│        │                                                                        │
-│  StorageService ── Capacitor Preferences (sesión, caché, carrito)              │
-│  NetworkService ── Capacitor Network (¿hay conexión?) + mensajeError()         │
-│  ApiService ────── único acceso a la API: 1 método por endpoint (axios)        │
-│        │  HTTP + JSON                                                           │
-└────────┼────────────────────────────────────────────────────────────────────────┘
-         ▼
-   API REST en PHP (api-login/*.php) ──► MySQL (base login_app)
-```
+![Diagrama de arquitectura](docs/arquitectura.png)
+
+**Cliente (app Ionic).**
+- **Pantallas:** no llaman a la API directamente; usan servicios.
+- **`ApiService`:** es el único que habla con el servidor. Tiene un método por operación y agrega el token a cada petición.
+- **`StorageService`:** guarda en el teléfono la sesión, la caché y la cola de cambios.
+- **`SyncService`:** envía esa cola cuando vuelve la conexión.
+- **`ContextoService` y `reglas.ts`:** deciden qué se puede hacer según la ubicación, la red, la batería y el rol.
+- **Plugins de Capacitor:** dan acceso al GPS, la cámara, los sensores y la red.
+
+**Servidor (API REST en PHP).**
+- **Petición:** cada archivo atiende un recurso.
+- **`config.php`:** identifica al usuario por el token (`requerirSesion`) y revisa su rol en la tienda (`requerirMiembro`).
+- **Base de datos:** las consultas van a MySQL con PDO y consultas preparadas.
+- **Fotos:** se guardan como archivos en `uploads/`.
+
+**Flujo típico (vender):**
+1. El punto de venta llama a `SyncService.enviarOEncolar()`.
+2. Si hay red, se envía con `ApiService.registrarVenta()`. `venta.php` revisa la sesión y el rol, y descuenta el stock en una transacción.
+3. Si no hay red, la venta se guarda en la cola y se envía después.
 
 ## Navegación
 
@@ -120,6 +141,7 @@ Las páginas de inventario revisan al abrir que haya sesión y tienda activa; si
 ### Base de datos (MySQL)
 
 ```
+usuarios 1──* sesiones     (un token por sesión iniciada)
 usuarios 1──* tiendas (dueño)
 usuarios *──* tiendas      vía tienda_miembros (rol, estado)
 tiendas  1──* productos    (cada tienda tiene su inventario)
@@ -129,9 +151,10 @@ productos 1──* movimientos (entradas y salidas)
 | Tabla | Campos principales |
 |---|---|
 | `usuarios` | id, nombre, usuario, email, password (bcrypt), rol, estado, creado_en |
-| `tiendas` | id, nombre, codigo_invitacion, dueno_id → usuarios, creado_en |
+| `sesiones` | token_hash (SHA-256 del token), usuario_id → usuarios, creado_en, expira_en |
+| `tiendas` | id, nombre, codigo_invitacion, dueno_id → usuarios, latitud, longitud, creado_en |
 | `tienda_miembros` | id, tienda_id → tiendas, usuario_id → usuarios, rol (`admin`/`trabajador`/`lector`), estado (`pendiente`/`aceptado`) |
-| `productos` | id, **tienda_id → tiendas**, nombre, codigo, categoria, costo, precio_venta, stock, creado_en |
+| `productos` | id, **tienda_id → tiendas**, nombre, codigo, categoria, costo, precio_venta, stock, foto, creado_en |
 | `movimientos` | id, producto_id → productos, tipo (`entrada`/`salida`), cantidad, costo_unitario, precio_unitario, fecha |
 
 `movimientos` guarda el costo y el precio **del momento** de la venta. Así las ganancias pasadas no cambian si después se edita el precio de un producto.
@@ -275,9 +298,13 @@ App II/
 ├── BITACORA_IA.md                 ← bitácora de desarrollo asistido por IA
 ├── docs/API.md                    ← documentación de endpoints
 ├── docs/REGLAS.md                 ← reglas de contexto y su diagrama
+├── docs/arquitectura.png          ← diagrama de arquitectura
+├── docs/PRUEBAS.md                ← evidencias de pruebas (capturas en docs/capturas/)
+├── docs/AUDITORIA.md              ← auditoría técnica del código hecho con IA
+├── pruebas/                       ← scripts de prueba de la API y del emulador
 ├── api-login/                     ← API REST en PHP (se copia a htdocs)
-│   ├── config.php                 ← conexión PDO + requerirTiendaId()
-│   ├── login.php, register.php
+│   ├── config.php                 ← conexión PDO, sesiones y permisos por rol
+│   ├── login.php, register.php, logout.php
 │   ├── tiendas.php, miembros.php, usuarios.php
 │   ├── productos.php              ← CRUD de productos por tienda
 │   ├── movimientos.php, venta.php ← entradas y ventas (con transacción)

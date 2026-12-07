@@ -28,6 +28,7 @@ En este documento registro para qué usé la IA en cada etapa del proyecto: qué
 | 14 | 2026-11-05 | Versión 2.0 | Revisión de requisitos, documentación de endpoints (docs/API.md), versión 2.0.0, APK |
 | 15 | 2026-11-13 | Geolocalización | Ubicación de la tienda, distancia y "estás en la tienda", manejo de permisos y errores |
 | 16 | 2026-11-19 | Sensores | Acelerómetro, orientación (nivel), batería, agitar para actualizar y vibración |
+| 19 | 2026-12-07 | Entrega final v3.0 | Revisión de los 22 requisitos, README técnico, diagrama de arquitectura, evidencias de pruebas, versión 3.0.0 y APK |
 | 18 | 2026-11-29 | Integración final y auditoría | Validación del token en la API, permisos por rol, pruebas, lint, textos y APK 3.0.0-rc.1 |
 | 17 | 2026-11-24 | Reglas de contexto | Motor de reglas (ubicación, conexión, batería, rol), 4 reglas, pruebas unitarias y diagrama |
 
@@ -356,6 +357,24 @@ También configuró los headers CORS para permitir peticiones desde el servidor 
 
 ---
 
+## Sesión 19 — Entrega final (v3.0)
+
+**Prompt:** la lista de la entrega final ("Context-Aware Ionic App"): Ionic + Angular + TypeScript, navegación, persistencia, CRUD, arquitectura cliente-servidor, API REST, base de datos remota, trabajo offline, recuperación de conexión, multimedia, geolocalización, sensor, comportamiento según el contexto, permisos, errores, repositorio con historial, APK, video, README técnico, diagrama de arquitectura, evidencias de pruebas y bitácora.
+
+**Qué hizo la IA:**
+- **Revisión de requisitos.** Comparó cada uno con el código. Lo funcional ya estaba completo; faltaba la documentación de entrega. Revisó en particular el manejo de permisos de la cámara, que no se había verificado: el permiso negado ya mostraba un mensaje.
+- **Diagrama de arquitectura** (`docs/arquitectura.png`). Muestra las capas del cliente (pantallas, servicios, plugins de Capacitor y almacenamiento local), la API y la base de datos, con el token entre ambas.
+- **README técnico.** Tabla de cumplimiento de los 22 requisitos, la arquitectura explicada con el flujo de una venta y el modelo de datos al día (tabla `sesiones`, foto y ubicación).
+- **Evidencias de pruebas.** Los scripts de prueba pasaron al repositorio (`pruebas/`) para que se puedan volver a correr, y se escribió `docs/PRUEBAS.md` con resultados y capturas.
+- **Versión 3.0.0** (versionCode 4), con todas las pruebas ejecutadas otra vez sobre la versión final: 37/37 unitarias, 0 errores de lint, 6/6 ataques rechazados, 21/21 casos de permisos y 19/19 pasos de integración.
+- **Video demostrativo** grabado de la pantalla del emulador.
+
+**Error encontrado al revisar el video:** al cerrar sesión, la pantalla de login conservaba el email y la **contraseña** del usuario anterior, y el botón se quedaba girando. Ionic reutiliza esa pantalla (como pasó con el inicio en la sesión 17) y, por ser zoneless, el `loading = false` no se redibujaba. Ahora el formulario se limpia y se redibuja cada vez que se entra (`ionViewWillEnter`). Se agregaron una prueba unitaria y un paso de integración (I08b).
+
+**Ajuste:** en la primera corrida de integración fallaron los 2 primeros pasos, porque el emulador recién encendido tardó en cargar la app y el guion buscó la pantalla antes de tiempo. Se agregó una espera a que la app esté lista y los 18 pasos pasaron. No era un error de la app.
+
+---
+
 ## Código aceptado, modificado o descartado
 
 ### Aceptado sin cambios
@@ -408,6 +427,7 @@ También configuró los headers CORS para permitir peticiones desde el servidor 
 | 20 | Cualquiera podía usar la API sin iniciar sesión y hacerse pasar por otro usuario | El token del login nunca se guardaba ni se validaba; la API confiaba en el `usuario_id` del cliente | Tabla `sesiones`, `requerirSesion()`/`requerirMiembro()` y permisos por rol | Sí (auditoría con peticiones directas) |
 | 21 | 6 de 11 archivos de pruebas fallaban | Pruebas autogeneradas sin router ni dependencias, nunca actualizadas | Helper `testing.ts` y pruebas de comportamiento | Sí |
 | 22 | La app decía "NEXUS" y usaba voseo | Restos de la plantilla de la sesión 1 | Marca AbarrApp y español de México | Sí |
+| 23 | Al cerrar sesión, el login conservaba la contraseña del usuario anterior | Ionic reutiliza la pantalla de login y el formulario no se limpiaba; el indicador de carga no se redibujaba (zoneless) | Limpiar el formulario y redibujar en `ionViewWillEnter` | Sí (detectado al revisar el video final) |
 
 ---
 

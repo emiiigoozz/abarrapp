@@ -6,3 +6,7 @@ entregas/
 
 # Fotos que suben los usuarios (se generan en el servidor)
 api-login/uploads/
+
+# Salidas de las pruebas del emulador
+pruebas/emulador/capturas/
+pruebas/emulador/integracion.json

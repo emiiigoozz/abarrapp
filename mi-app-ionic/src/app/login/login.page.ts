@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { StorageService } from '../shared/storage.service';
 import { ApiService } from '../shared/api.service';
@@ -10,11 +10,11 @@ import { mensajeError } from '../shared/network.service';
   styleUrls: ['./login.page.scss'],
   standalone: false,
 })
-export class LoginPage implements OnInit {
+export class LoginPage {
   private router = inject(Router);
   private storage = inject(StorageService);
   private api = inject(ApiService);
-
+  private cdr = inject(ChangeDetectorRef);
 
   email = '';
   password = '';
@@ -22,11 +22,22 @@ export class LoginPage implements OnInit {
   loading = false;
   errorMsg = '';
 
-  ngOnInit() {
+  /**
+   * Ionic reutiliza esta pantalla al cerrar sesión, así que se prepara cada vez que se entra:
+   * el formulario queda vacío (no se queda la contraseña de quien salió) y sin el indicador de carga.
+   */
+  ionViewWillEnter() {
     // Si quedó una sesión guardada en el dispositivo, se entra directo sin pedir login.
     if (this.storage.get('token')) {
       this.router.navigateByUrl(this.storage.get('tienda_id') ? '/home' : '/tiendas', { replaceUrl: true });
+      return;
     }
+    this.email = '';
+    this.password = '';
+    this.showPassword = false;
+    this.loading = false;
+    this.errorMsg = '';
+    this.cdr.detectChanges();
   }
 
   togglePassword() {
@@ -42,6 +53,7 @@ export class LoginPage implements OnInit {
     }
 
     this.loading = true;
+    this.cdr.detectChanges();
 
     try {
       const data = await this.api.login(this.email, this.password);
@@ -58,6 +70,7 @@ export class LoginPage implements OnInit {
       this.errorMsg = mensajeError(err, 'Error al conectar con el servidor');
     } finally {
       this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 
